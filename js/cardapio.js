@@ -1,19 +1,25 @@
 // ==========================================================
 // CARDÁPIO
 //
-// 1. Busca os dados em data/cardapio.json (fetch) — como numa API
+// 1. Busca os dados na planilha do Google (js/planilha.js);
+//    se não der, usa data/cardapio.json como reserva
 // 2. Desenha categorias e itens a partir desses dados
 // 3. Busca por texto + aba ativa conforme o scroll
-// 4. Sacola salva no localStorage (sobrevive ao recarregar)
-// 5. Fechamento: valida o formulário e monta o pedido no WhatsApp
+// 4. Sacola salva no localStorage (sobrevive ao recarregar),
+//    com adicionais e observação por item
+// 5. Horário: aberto/fechado automático (js/horario.js)
+// 6. Fechamento: valida o formulário, QR do Pix (js/pix.js)
+//    e monta o pedido no WhatsApp
 // ==========================================================
 
-const CHAVE_SACOLA = 'johnburgers:sacola';
+// v2: a sacola mudou de formato (agora tem adicionais) → chave nova
+const CHAVE_SACOLA = 'johnburgers:sacola:v2';
 const CHAVE_CLIENTE = 'johnburgers:cliente';
 
 let LOJA = {};        // dados da loja (taxa, pedido mínimo, WhatsApp)
 let CATEGORIAS = [];  // categorias com seus itens
 let ITENS = [];       // todos os itens numa lista só (para achar por id)
+let ADICIONAIS = [];  // bacon extra, cheddar extra… (aba "adicionais")
 
 const elLista = document.getElementById('lista');
 const elCategorias = document.getElementById('categorias');
@@ -28,25 +34,60 @@ const criarSlug = (texto) =>
 
 const acharItem = (id) => ITENS.find((item) => item.id === id);
 
+// Os textos vêm de uma planilha que outra pessoa edita. Se alguém
+// digitar <script> ou <img onerror=…> num nome, o innerHTML executaria.
+// escapar() troca < > & " ' por códigos que só APARECEM na tela.
+const escapar = (texto) =>
+  String(texto ?? '').replace(/[&<>"']/g, (c) =>
+    ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+
+// só aceita foto com link http(s) — evita "javascript:" e afins.
+// Aspas, parênteses e espaços viram %xx para não "fecharem" o url('…') do CSS.
+const urlSegura = (url) =>
+  /^https?:\/\//i.test(url || '') ? url.replace(/["'()\s]/g, encodeURIComponent) : '';
+
+async function buscarDados() {
+  if (PLANILHA_ID) {
+    try {
+      return await carregarDaPlanilha();
+    } catch (erro) {
+      console.warn('[cardápio] planilha falhou, usando o JSON de reserva:', erro);
+    }
+  }
+  const resposta = await fetch('data/cardapio.json');
+  if (!resposta.ok) throw new Error('HTTP ' + resposta.status); // 404, 500…
+  return resposta.json();
+}
+
 // ---------- 1. CARREGAR DADOS ----------
 // async/await: "espere a resposta chegar antes de continuar",
 // sem travar a página enquanto isso.
 async function carregarCardapio() {
   elLista.innerHTML = '<p class="estado-carregando">Acendendo a grelha…</p>';
   try {
-    const resposta = await fetch('data/cardapio.json');
-    if (!resposta.ok) throw new Error('HTTP ' + resposta.status); // 404, 500…
-    const dados = await resposta.json();
+    const dados = await buscarDados();
 
     LOJA = dados.loja;
     CATEGORIAS = dados.categorias;
+    ADICIONAIS = dados.adicionais || [];
+    // Marca nos PRÓPRIOS objetos (não em cópias), porque a tela é desenhada
+    // a partir de CATEGORIAS e a sacola consulta ITENS: os dois precisam ver o mesmo item.
+    CATEGORIAS.forEach((c) => c.itens.forEach((item) => {
+      item.categoria = c.nome; // para saber quais adicionais valem
+      if (item.disponivel === undefined) item.disponivel = true; // JSON não tem a coluna
+    }));
     ITENS = CATEGORIAS.flatMap((c) => c.itens);
+
+    document.getElementById('infoEntrega').textContent =
+      LOJA.taxaEntrega ? `Entrega ${formatarPreco(LOJA.taxaEntrega)}` : 'Entrega grátis';
 
     renderizarCategorias();
     renderizar();
     observarCategorias();
     restaurarSacola();
     restaurarCliente();
+    atualizarHorario();
+    setInterval(atualizarHorario, 60 * 1000); // confere de novo a cada minuto
   } catch (erro) {
     console.error('[cardápio]', erro);
     elLista.innerHTML = `
@@ -70,19 +111,24 @@ function renderizar(filtro = '') {
 
     return `
       <section class="categoria" id="${criarSlug(grupo.nome)}">
-        <h2>${grupo.nome}</h2>
+        <h2>${escapar(grupo.nome)}</h2>
         <div class="itens">
-          ${itens.map((item) => `
-            <article class="item">
+          ${itens.map((item) => {
+            const nome = escapar(item.nome);
+            const foto = urlSegura(item.foto);
+            return `
+            <article class="item${item.disponivel ? '' : ' esgotado'}">
               <div>
-                <h3>${item.nome}${item.tag ? `<span class="tag">${item.tag}</span>` : ''}</h3>
-                <p>${item.desc}</p>
-                <span class="preco">${formatarPreco(item.preco)}</span>
+                <h3>${nome}${item.tag ? `<span class="tag">${escapar(item.tag)}</span>` : ''}</h3>
+                <p>${escapar(item.desc)}</p>
+                <span class="preco">${item.disponivel ? formatarPreco(item.preco) : 'Esgotado'}</span>
               </div>
-              <div class="item-foto" role="img" aria-label="Foto de ${item.nome} (placeholder)">
-                <button class="item-add" data-id="${item.id}" aria-label="Adicionar ${item.nome}">+</button>
+              <div class="item-foto${foto ? ' com-foto' : ''}" role="img" aria-label="Foto de ${nome}"
+                ${foto ? `style="background-image:url('${escapar(foto)}')"` : ''}>
+                ${item.disponivel ? `<button class="item-add" data-id="${escapar(item.id)}" aria-label="Adicionar ${nome}">+</button>` : ''}
               </div>
-            </article>`).join('')}
+            </article>`;
+          }).join('')}
         </div>
       </section>`;
   }).join('');
@@ -92,7 +138,7 @@ function renderizar(filtro = '') {
 
 function renderizarCategorias() {
   elCategorias.innerHTML = CATEGORIAS.map(
-    (grupo, i) => `<a href="#${criarSlug(grupo.nome)}" class="${i === 0 ? 'ativa' : ''}">${grupo.nome}</a>`
+    (grupo, i) => `<a href="#${criarSlug(grupo.nome)}" class="${i === 0 ? 'ativa' : ''}">${escapar(grupo.nome)}</a>`
   ).join('');
 }
 
@@ -117,8 +163,23 @@ document.getElementById('busca').addEventListener('input', (e) => {
 });
 
 // ---------- 4. SACOLA (com localStorage) ----------
-// sacola = { john: 2, fritas: 1 }  (id do item → quantidade)
-let sacola = {};
+// Cada LINHA da sacola é um item + suas escolhas. "The John com bacon"
+// e "The John puro" são linhas diferentes; repetir a mesma combinação
+// só aumenta a quantidade.
+// sacola = [{ id: 'the-john', qtd: 2, adicionais: ['ad-bacon-extra'], obs: 'sem cebola' }]
+let sacola = [];
+
+const acharAdicional = (id) => ADICIONAIS.find((a) => a.id === id);
+
+// adicionais que valem para o item: os da categoria dele, ou os "para todas"
+const adicionaisDoItem = (item) =>
+  ADICIONAIS.filter((a) => a.categorias.length === 0 || a.categorias.includes(item.categoria));
+
+// preço de UMA unidade da linha = item + adicionais escolhidos.
+// Sempre recalculado a partir do cardápio atual: o preço nunca vem do localStorage.
+const precoUnitario = (linha) =>
+  acharItem(linha.id).preco +
+  linha.adicionais.reduce((soma, id) => soma + acharAdicional(id).preco, 0);
 
 function salvarSacola() {
   // localStorage só guarda TEXTO → JSON.stringify transforma o objeto em texto
@@ -127,20 +188,35 @@ function salvarSacola() {
 
 function restaurarSacola() {
   try {
-    const salva = JSON.parse(localStorage.getItem(CHAVE_SACOLA)) || {};
-    // descarta itens que não existem mais no cardápio (ex.: saíram do JSON)
-    sacola = Object.fromEntries(
-      Object.entries(salva).filter(([id, qtd]) => acharItem(id) && qtd > 0)
-    );
+    const salva = JSON.parse(localStorage.getItem(CHAVE_SACOLA));
+    // descarta o que saiu do cardápio ou esgotou desde a última visita
+    sacola = (Array.isArray(salva) ? salva : [])
+      .filter((l) => acharItem(l.id)?.disponivel && l.qtd > 0)
+      .map((l) => ({
+        id: l.id,
+        qtd: Math.min(Math.floor(l.qtd), 99),
+        adicionais: (l.adicionais || []).filter(acharAdicional),
+        obs: String(l.obs || '').slice(0, 140),
+      }));
   } catch {
-    sacola = {}; // texto corrompido? começa do zero
+    sacola = []; // texto corrompido? começa do zero
   }
   atualizarSacola();
 }
 
-function alterarQtd(id, delta) {
-  sacola[id] = (sacola[id] || 0) + delta;
-  if (sacola[id] <= 0) delete sacola[id];
+function adicionarNaSacola(id, adicionais = [], obs = '', qtd = 1) {
+  const ordenados = [...adicionais].sort();
+  const igual = sacola.find((l) =>
+    l.id === id && l.obs === obs && l.adicionais.join() === ordenados.join());
+  if (igual) igual.qtd += qtd;
+  else sacola.push({ id, qtd, adicionais: ordenados, obs });
+  salvarSacola();
+  atualizarSacola();
+}
+
+function alterarQtd(indice, delta) {
+  sacola[indice].qtd += delta;
+  if (sacola[indice].qtd <= 0) sacola.splice(indice, 1); // tira a linha
   salvarSacola();
   atualizarSacola();
 }
@@ -151,15 +227,17 @@ function ehRetirada() {
 
 // toda a matemática do pedido num lugar só
 function calcularTotais() {
-  const ids = Object.keys(sacola);
-  const qtd = ids.reduce((soma, id) => soma + sacola[id], 0);
-  const subtotal = ids.reduce((soma, id) => soma + sacola[id] * acharItem(id).preco, 0);
+  const qtd = sacola.reduce((soma, l) => soma + l.qtd, 0);
+  const subtotal = sacola.reduce((soma, l) => soma + l.qtd * precoUnitario(l), 0);
   const entrega = ehRetirada() || qtd === 0 ? 0 : LOJA.taxaEntrega;
-  return { ids, qtd, subtotal, entrega, total: subtotal + entrega };
+  return { qtd, subtotal, entrega, total: subtotal + entrega };
 }
 
+// "Bacon extra, Cheddar extra"
+const nomesAdicionais = (linha) => linha.adicionais.map((id) => acharAdicional(id).nome).join(', ');
+
 function atualizarSacola() {
-  const { ids, qtd, subtotal, entrega, total } = calcularTotais();
+  const { qtd, subtotal, entrega, total } = calcularTotais();
 
   document.getElementById('barraSacola').hidden = qtd === 0;
   document.getElementById('sacolaQtd').textContent = `${qtd} ${qtd === 1 ? 'item' : 'itens'}`;
@@ -169,39 +247,48 @@ function atualizarSacola() {
   document.getElementById('resumoEntrega').textContent = entrega ? formatarPreco(entrega) : 'Grátis';
   document.getElementById('gavetaTotal').textContent = formatarPreco(total);
 
-  // pedido mínimo: bloqueia o botão e explica quanto falta
+  // pedido mínimo: explica quanto falta
   const falta = LOJA.pedidoMinimo - subtotal;
   const aviso = document.getElementById('avisoMinimo');
   aviso.hidden = falta <= 0;
   aviso.textContent = `Pedido mínimo de ${formatarPreco(LOJA.pedidoMinimo)} — faltam ${formatarPreco(Math.max(falta, 0))}.`;
-  document.getElementById('finalizar').disabled = falta > 0;
+  // o botão só libera com pedido mínimo atingido E loja aberta
+  document.getElementById('finalizar').disabled = falta > 0 || !lojaAberta;
 
-  document.getElementById('itensSacola').innerHTML = ids.map((id) => {
-    const item = acharItem(id);
+  document.getElementById('itensSacola').innerHTML = sacola.map((linha, i) => {
+    const item = acharItem(linha.id);
+    const extras = linha.adicionais.length ? `<small class="linha-extra">+ ${escapar(nomesAdicionais(linha))}</small>` : '';
+    const obs = linha.obs ? `<small class="linha-extra">Obs.: ${escapar(linha.obs)}</small>` : '';
     return `
       <li>
-        <div><strong>${item.nome}</strong><br><small>${formatarPreco(item.preco * sacola[id])}</small></div>
+        <div><strong>${escapar(item.nome)}</strong>${extras}${obs}<small>${formatarPreco(precoUnitario(linha) * linha.qtd)}</small></div>
         <div class="qtd">
-          <button type="button" data-menos="${id}" aria-label="Remover um ${item.nome}">−</button>
-          <span>${sacola[id]}</span>
-          <button type="button" data-mais="${id}" aria-label="Adicionar um ${item.nome}">+</button>
+          <button type="button" data-menos="${i}" aria-label="Remover um ${escapar(item.nome)}">−</button>
+          <span>${linha.qtd}</span>
+          <button type="button" data-mais="${i}" aria-label="Adicionar um ${escapar(item.nome)}">+</button>
         </div>
       </li>`;
   }).join('');
 
+  atualizarPix(total);
   if (qtd === 0) fecharGaveta();
 }
 
 // "delegação de eventos": um único listener no container pega
-// cliques em botões que foram criados depois pelo innerHTML
+// cliques em botões que foram criados depois pelo innerHTML.
+// Item com adicionais → abre o "personalizar"; sem → vai direto.
 elLista.addEventListener('click', (e) => {
   const botao = e.target.closest('.item-add');
-  if (botao) alterarQtd(botao.dataset.id, 1);
+  if (!botao) return;
+  const item = acharItem(botao.dataset.id);
+  if (adicionaisDoItem(item).length) abrirPersonalizar(item);
+  else adicionarNaSacola(item.id);
 });
 
 document.getElementById('itensSacola').addEventListener('click', (e) => {
-  if (e.target.dataset.mais) alterarQtd(e.target.dataset.mais, 1);
-  if (e.target.dataset.menos) alterarQtd(e.target.dataset.menos, -1);
+  const { mais, menos } = e.target.dataset;
+  if (mais !== undefined) alterarQtd(Number(mais), 1);
+  if (menos !== undefined) alterarQtd(Number(menos), -1);
 });
 
 const gaveta = document.getElementById('gaveta');
@@ -214,10 +301,83 @@ function fecharGaveta() { gaveta.hidden = true; }
 document.getElementById('barraSacola').addEventListener('click', abrirGaveta);
 document.getElementById('fecharSacola').addEventListener('click', fecharGaveta);
 gaveta.addEventListener('click', (e) => { if (e.target === gaveta) fecharGaveta(); });
-document.addEventListener('keydown', (e) => { if (e.key === 'Escape') fecharGaveta(); });
+document.addEventListener('keydown', (e) => {
+  if (e.key !== 'Escape') return;
+  if (!modal.hidden) fecharPersonalizar(); // fecha o que está por cima primeiro
+  else fecharGaveta();
+});
 
-// ---------- 5. FECHAMENTO DO PEDIDO ----------
+// ---------- PERSONALIZAR ITEM (adicionais + observação) ----------
+const modal = document.getElementById('modalItem');
+const formItem = document.getElementById('formItem');
+let itemAberto = null;
+let qtdModal = 1;
+
+function abrirPersonalizar(item) {
+  itemAberto = item;
+  qtdModal = 1;
+  document.getElementById('modalTitulo').textContent = item.nome; // textContent: não interpreta HTML
+  document.getElementById('modalDesc').textContent = item.desc;
+  document.getElementById('modalAdicionais').innerHTML = adicionaisDoItem(item).map((a) => `
+    <label class="opcao">
+      <input type="checkbox" name="adicional" value="${escapar(a.id)}">
+      <span>${escapar(a.nome)}</span>
+      <small>+ ${formatarPreco(a.preco)}</small>
+    </label>`).join('');
+  formItem.elements.obsItem.value = '';
+  atualizarModal();
+  modal.hidden = false;
+  formItem.querySelector('input, textarea').focus();
+}
+
+function fecharPersonalizar() { modal.hidden = true; itemAberto = null; }
+
+const adicionaisMarcados = () =>
+  [...formItem.querySelectorAll('[name="adicional"]:checked')].map((c) => c.value);
+
+// o botão mostra o preço já com adicionais × quantidade
+function atualizarModal() {
+  const unidade = precoUnitario({ id: itemAberto.id, adicionais: adicionaisMarcados() });
+  document.getElementById('modalQtd').textContent = qtdModal;
+  document.getElementById('modalAdicionar').textContent = `Adicionar · ${formatarPreco(unidade * qtdModal)}`;
+}
+
+formItem.addEventListener('change', atualizarModal);
+document.getElementById('modalMenos').addEventListener('click', () => { qtdModal = Math.max(1, qtdModal - 1); atualizarModal(); });
+document.getElementById('modalMais').addEventListener('click', () => { qtdModal = Math.min(99, qtdModal + 1); atualizarModal(); });
+document.getElementById('fecharModal').addEventListener('click', fecharPersonalizar);
+modal.addEventListener('click', (e) => { if (e.target === modal) fecharPersonalizar(); });
+
+formItem.addEventListener('submit', (e) => {
+  e.preventDefault();
+  const obs = formItem.elements.obsItem.value.trim().slice(0, 140);
+  adicionarNaSacola(itemAberto.id, adicionaisMarcados(), obs, qtdModal);
+  fecharPersonalizar();
+});
+
+// ---------- 5. HORÁRIO ----------
+let lojaAberta = true;
+
+function atualizarHorario() {
+  const situacao = situacaoLoja(LOJA);
+  lojaAberta = situacao.aberta;
+
+  const status = document.getElementById('statusLoja');
+  status.classList.toggle('fechado', !lojaAberta);
+  status.textContent = lojaAberta
+    ? (situacao.ate !== undefined ? `● Aberto até ${mostrarHora(situacao.ate)}` : '● Aberto agora')
+    : `● Fechado${situacao.abre ? ` · abre ${situacao.abre}` : ''}`;
+
+  // fechado: dá para olhar e montar a sacola, mas não enviar
+  const aviso = document.getElementById('avisoFechado');
+  aviso.hidden = lojaAberta;
+  aviso.textContent = `Estamos fechados agora${situacao.abre ? ` — abrimos ${situacao.abre}` : ''}. Sua sacola fica guardada.`;
+  atualizarSacola();
+}
+
+// ---------- 6. FECHAMENTO DO PEDIDO ----------
 const formPedido = document.getElementById('formPedido');
+const pagandoComPix = () => formPedido.elements.pagamento.value === 'Pix' && LOJA.chavePix;
 
 // entrega × retirada: mostra/esconde endereço e recalcula a taxa
 formPedido.addEventListener('change', (e) => {
@@ -227,7 +387,43 @@ formPedido.addEventListener('change', (e) => {
   }
   if (e.target.name === 'pagamento') {
     document.getElementById('blocoTroco').hidden = e.target.value !== 'Dinheiro';
+    atualizarSacola(); // atualizarPix mostra/esconde o bloco do Pix
   }
+});
+
+// QR Code + copia-e-cola com o VALOR do pedido (o cliente só confirma no banco)
+let codigoPix = '';
+function atualizarPix(total) {
+  const bloco = document.getElementById('blocoPix');
+  bloco.hidden = !pagandoComPix() || total <= 0;
+  if (bloco.hidden) return;
+
+  codigoPix = gerarPix({ chave: LOJA.chavePix, nome: LOJA.nome, cidade: LOJA.cidade || 'Brasil', valor: total });
+  document.getElementById('codigoPix').textContent = codigoPix;
+  document.getElementById('chavePix').textContent = LOJA.chavePix;
+  document.getElementById('valorPix').textContent = formatarPreco(total);
+
+  // qrcode() vem da biblioteca no CDN; se não carregou, fica só o copia-e-cola
+  const elQr = document.getElementById('qrPix');
+  if (typeof qrcode === 'function') {
+    const qr = qrcode(0, 'M'); // 0 = tamanho automático, M = correção de erro média
+    qr.addData(codigoPix);
+    qr.make();
+    elQr.innerHTML = qr.createSvgTag({ cellSize: 4, margin: 8, scalable: true });
+  } else {
+    elQr.innerHTML = '';
+  }
+}
+
+// copia o Pix copia-e-cola para a área de transferência
+document.getElementById('copiarPix').addEventListener('click', async (e) => {
+  try {
+    await navigator.clipboard.writeText(codigoPix);
+    e.target.textContent = 'Copiado ✓';
+  } catch {
+    e.target.textContent = 'Selecione e copie';
+  }
+  setTimeout(() => { e.target.textContent = 'Copiar código'; }, 2000);
 });
 
 // lembra nome/telefone/endereço para o próximo pedido
@@ -247,12 +443,14 @@ function restaurarCliente() {
 
 // monta o texto do pedido. *texto* = negrito no WhatsApp
 function montarMensagem(dados) {
-  const { ids, subtotal, entrega, total } = calcularTotais();
+  const { subtotal, entrega, total } = calcularTotais();
   const linhas = [`*Novo pedido — ${LOJA.nome}*`, ''];
 
-  ids.forEach((id) => {
-    const item = acharItem(id);
-    linhas.push(`${sacola[id]}x ${item.nome} — ${formatarPreco(item.preco * sacola[id])}`);
+  sacola.forEach((linha) => {
+    const item = acharItem(linha.id);
+    linhas.push(`${linha.qtd}x ${item.nome} — ${formatarPreco(precoUnitario(linha) * linha.qtd)}`);
+    if (linha.adicionais.length) linhas.push(`   + ${nomesAdicionais(linha)}`);
+    if (linha.obs) linhas.push(`   _${linha.obs}_`); // _texto_ = itálico no WhatsApp
   });
 
   linhas.push('', `Subtotal: ${formatarPreco(subtotal)}`);
@@ -270,6 +468,7 @@ function montarMensagem(dados) {
 
   let pagamento = dados.pagamento;
   if (pagamento === 'Dinheiro' && dados.troco) pagamento += ` (troco para R$ ${dados.troco})`;
+  if (pagamento === 'Pix' && LOJA.chavePix) pagamento += ' (QR com o valor — vou enviar o comprovante aqui)';
   linhas.push(`*Pagamento:* ${pagamento}`);
 
   if (dados.obs.trim()) linhas.push(`*Obs.:* ${dados.obs.trim()}`);
@@ -289,7 +488,7 @@ ativarValidacao(formPedido, (dados) => {
   window.open(url, '_blank', 'noopener');
 
   // pedido enviado: esvazia a sacola, mantendo os dados do cliente
-  sacola = {};
+  sacola = [];
   salvarSacola();
   formPedido.elements.obs.value = '';
   document.getElementById('pedidoStatus').textContent = 'Pedido montado! Confira e envie no WhatsApp.';

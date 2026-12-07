@@ -14,7 +14,9 @@ Site cinematográfico de uma hamburgueria fictícia: o scroll controla um vídeo
 | Cena 3 — os clássicos | Scroll vertical vira galeria horizontal (`containerAnimation`): cards abrem com `clip-path`, fotos com parallax. |
 | Mobile | As cenas viram carrossel com `scroll-snap`; os vídeos rodam em loop. |
 | Troca de páginas | View Transitions API: as abas deslizam como carrossel, na direção certa (inclusive no botão voltar). |
-| Cardápio | Dados em JSON via `fetch`, busca, abas que acompanham o scroll, sacola no `localStorage`, pedido mínimo, entrega × retirada e mensagem pronta no WhatsApp (`wa.me`). |
+| Cardápio editável | O dono edita uma **planilha do Google Sheets** (preço, item esgotado, adicionais, horário, chave Pix) e o site lê como CSV, com parser próprio e JSON de reserva. Textos escapados contra XSS. |
+| Cardápio | Dados via `fetch`, busca, abas que acompanham o scroll, sacola no `localStorage`, pedido mínimo, entrega × retirada e mensagem pronta no WhatsApp (`wa.me`). |
+| Pix | QR Code "copia-e-cola" gerado no navegador com o valor do pedido: campos EMV + CRC16 escritos à mão. |
 | Formulários | Validador próprio por atributos (`data-regras`), máscara de telefone e erros acessíveis (`aria-invalid`). |
 | Acessibilidade | `prefers-reduced-motion` respeitado em todas as animações. |
 
@@ -47,3 +49,25 @@ assets/fotos/         fotos dos clássicos
 ## Créditos
 
 Marca, textos, lojas e valores são fictícios (projeto de estudo). Vídeo e fotos ilustrativas do [Pexels](https://www.pexels.com/license/); detalhes em [assets/fotos/CREDITOS.md](assets/fotos/CREDITOS.md).
+
+## Cardápio pela planilha (o dono edita sem mexer em código)
+
+1. No Google Sheets, crie uma planilha com **duas abas**: `itens` e `loja`.
+2. Importe os modelos de `data/planilha-modelo/` (*Arquivo → Importar → Upload*, "Substituir a página atual"), um em cada aba.
+3. *Compartilhar* → **Qualquer pessoa com o link → Leitor**.
+4. Copie o ID do link (o trecho entre `/d/` e `/edit`) para `PLANILHA_ID` em `js/planilha.js`.
+
+| Coluna (aba `itens`) | Para quê |
+|---|---|
+| categoria | Agrupa os itens (na ordem em que aparecem) |
+| nome · descricao · preco | Preço aceita `38,90`, `38.9` ou `R$ 38,90` |
+| tag | Selo opcional ("Mais vendido", "Picante") |
+| foto | Link `https://` de uma imagem (opcional) |
+| disponivel | `não` = aparece como **Esgotado**; vazio ou `sim` = à venda |
+
+A aba `adicionais` (opcional) tem `nome`, `preco` e `categorias` (ex.: `Mais pedidos; Burgers da brasa`; vazio = vale para todas). Itens com adicionais abrem um "personalizar" com opções e observação.
+
+A aba `loja` tem uma linha só: `nome`, `whatsapp` (com DDI, ex.: +55 11 91234-5678), `taxaEntrega`, `pedidoMinimo`, `chavePix`, `cidade`, `abre`, `fecha` (ex.: 18:00 e 01:00, pode passar da meia-noite) e `fechadoEm` (ex.: `seg`). Fora do horário dá para montar a sacola, mas não enviar.
+
+Com `chavePix` preenchida, quem escolhe Pix recebe um **QR Code com o valor do pedido** (padrão BR Code do Banco Central, com CRC16), sem gateway e sem taxa.
+Editou e salvou → recarregou o site, já mudou. Se a planilha falhar, o site usa `data/cardapio.json`.

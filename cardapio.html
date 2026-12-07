@@ -22,8 +22,8 @@
       <div class="loja-avatar" aria-hidden="true">JB</div>
       <div>
         <h1>John Burgers</h1>
-        <p>Hambúrgueres · <span class="nota">★ 4,8</span> · 30–45 min · Entrega R$ 6,90</p>
-        <p class="aberto">● Aberto até 23h30</p>
+        <p>Hambúrgueres · <span class="nota">★ 4,8</span> · 30–45 min · <span id="infoEntrega">Entrega R$ 6,90</span></p>
+        <p class="aberto" id="statusLoja">● Aberto agora</p>
       </div>
     </div>
     <input type="search" id="busca" class="busca" placeholder="Buscar no cardápio" aria-label="Buscar no cardápio">
@@ -78,6 +78,15 @@
             <option>Dinheiro</option>
           </select>
         </label>
+        <div id="blocoPix" class="bloco-pix" hidden>
+          <p>Pague <strong id="valorPix"></strong> pelo app do banco: escaneie o QR ou use o Pix copia-e-cola (o valor já vem preenchido). Depois mande o comprovante na conversa do pedido.</p>
+          <div id="qrPix" class="qr-pix" role="img" aria-label="QR Code do Pix"></div>
+          <div class="pix-linha">
+            <code id="codigoPix"></code>
+            <button type="button" id="copiarPix">Copiar código</button>
+          </div>
+          <small>Chave: <span id="chavePix"></span></small>
+        </div>
         <label id="blocoTroco" hidden>Troco para quanto? (opcional)<input name="troco" inputmode="decimal" placeholder="Ex.: 100"></label>
         <label>Observações (opcional)<textarea name="obs" rows="2" placeholder="Ex.: sem cebola no The John"></textarea></label>
 
@@ -87,6 +96,7 @@
           <div class="resumo-total"><span>Total</span><strong id="gavetaTotal">R$ 0,00</strong></div>
         </div>
         <p class="aviso-minimo" id="avisoMinimo" hidden></p>
+        <p class="aviso-minimo" id="avisoFechado" hidden></p>
 
         <button type="submit" class="btn-pedir" id="finalizar">Enviar pedido pelo WhatsApp</button>
         <p class="pedido-status" id="pedidoStatus" role="status"></p>
@@ -94,8 +104,39 @@
     </div>
   </div>
 
+  <!-- personalizar item: adicionais + observação (aberto pelo JS) -->
+  <div class="gaveta modal-item" id="modalItem" hidden>
+    <form class="modal-painel" id="formItem" role="dialog" aria-modal="true" aria-labelledby="modalTitulo">
+      <div class="gaveta-topo">
+        <h2 id="modalTitulo"></h2>
+        <button type="button" id="fecharModal" aria-label="Fechar">✕</button>
+      </div>
+      <p class="modal-desc" id="modalDesc"></p>
+      <fieldset class="modal-adicionais">
+        <legend>Adicionais</legend>
+        <div id="modalAdicionais"></div>
+      </fieldset>
+      <label class="modal-obs">Alguma observação?
+        <textarea name="obsItem" rows="2" maxlength="140" placeholder="Ex.: sem cebola, carne bem passada"></textarea>
+      </label>
+      <div class="modal-rodape">
+        <div class="qtd">
+          <button type="button" id="modalMenos" aria-label="Diminuir quantidade">−</button>
+          <span id="modalQtd">1</span>
+          <button type="button" id="modalMais" aria-label="Aumentar quantidade">+</button>
+        </div>
+        <button type="submit" class="btn-pedir" id="modalAdicionar">Adicionar</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- gera o desenho do QR Code do Pix -->
+  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
   <script src="js/foguinhos.js"></script>
   <script src="js/form.js"></script>
+  <script src="js/planilha.js"></script>
+  <script src="js/horario.js"></script>
+  <script src="js/pix.js"></script>
   <script src="js/cardapio.js"></script>
 </body>
 </html>

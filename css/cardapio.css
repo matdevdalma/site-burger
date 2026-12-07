@@ -117,6 +117,14 @@
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
 }
 
+/* foto vinda da planilha (coluna "foto") */
+.item-foto.com-foto { background-size: cover; background-position: center; }
+
+/* item marcado como "não" na coluna "disponivel" */
+.item.esgotado { opacity: 0.55; }
+.item.esgotado .item-foto { filter: grayscale(1); }
+.item.esgotado .preco { color: var(--cinza); }
+
 .vazio { padding: 3rem 0; text-align: center; color: var(--cinza); }
 
 /* ----- sacola ----- */
@@ -225,3 +233,76 @@
 /* conteúdo acima da camada fixa de foguinhos */
 .loja-topo, .lista { position: relative; z-index: 1; }
 .barra-sacola { z-index: 10; }
+
+/* ----- Pix ----- */
+.bloco-pix {
+  padding: 0.8rem;
+  border: 1px dashed var(--borda);
+  border-radius: 10px;
+  background: var(--fundo);
+  font-size: 0.85rem;
+}
+.pix-linha { display: flex; gap: 0.5rem; align-items: center; margin-top: 0.5rem; }
+.pix-linha code { flex: 1; overflow-wrap: anywhere; font-weight: 700; }
+.pix-linha button {
+  border: 0;
+  border-radius: 8px;
+  padding: 0.45rem 0.8rem;
+  background: var(--tinta);
+  color: var(--branco);
+  font-weight: 700;
+  cursor: pointer;
+}
+.qr-pix { width: min(220px, 70%); margin: 0.8rem auto; background: #fff; border-radius: 8px; }
+.qr-pix svg { display: block; width: 100%; height: auto; }
+.pix-linha code { font-size: 0.7rem; font-weight: 400; max-height: 3.2em; overflow: hidden; }
+.bloco-pix small { display: block; margin-top: 0.5rem; color: var(--cinza); }
+
+/* ----- loja fechada (horário da planilha) ----- */
+.aberto.fechado { color: var(--vermelho) !important; }
+
+/* ----- linhas da sacola com adicionais / observação ----- */
+#itensSacola small { display: block; }
+#itensSacola .linha-extra { color: var(--cinza); font-size: 0.78rem; }
+
+/* ----- personalizar item ----- */
+.modal-item { justify-content: center; align-items: center; z-index: 30; }
+.modal-painel {
+  width: min(100% - 2rem, 440px);
+  max-height: 90vh;
+  overflow-y: auto;
+  background: var(--branco);
+  border-radius: 16px;
+  padding: 1.5rem;
+  display: grid;
+  gap: 1rem;
+  animation: subir 0.25s ease-out;
+}
+@keyframes subir { from { transform: translateY(20px); opacity: 0; } }
+.modal-desc { font-size: 0.85rem; color: var(--cinza); }
+.modal-adicionais { border: 0; padding: 0; display: grid; gap: 0.5rem; }
+.modal-adicionais legend { font-weight: 700; margin-bottom: 0.5rem; }
+.opcao {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.7rem 0.8rem;
+  border: 1px solid var(--borda);
+  border-radius: 10px;
+  cursor: pointer;
+}
+.opcao:has(input:checked) { border-color: var(--vermelho); background: #fff5f5; }
+.opcao input { accent-color: var(--vermelho); width: 18px; height: 18px; }
+.opcao span { flex: 1; }
+.opcao small { color: var(--cinza); }
+.modal-obs { display: grid; gap: 0.3rem; font-size: 0.8rem; font-weight: 700; color: var(--cinza); }
+.modal-obs textarea { font: inherit; font-weight: 400; color: var(--tinta); padding: 0.7rem; border: 1px solid var(--borda); border-radius: 8px; resize: vertical; }
+.modal-rodape { display: flex; gap: 1rem; align-items: center; }
+.modal-rodape .btn-pedir { flex: 1; }
+
+/* no celular o personalizar vira "folha" que sobe de baixo */
+@media (max-width: 600px) {
+  .modal-item { align-items: flex-end; }
+  .modal-painel { width: 100%; border-radius: 16px 16px 0 0; }
+}
+@media (prefers-reduced-motion: reduce) { .modal-painel { animation: none; } }
