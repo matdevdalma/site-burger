@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>John Burgers — Brasa de verdade</title>
+  <meta name="description" content="John Burgers: blend de 180g, grelha a carvão e zero pressa.">
+
+  <script src="js/transicao.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/home.css">
+</head>
+<body>
+
+  <!-- ================= CABEÇALHO ================= -->
+  <header class="topo">
+    <a href="index.html" class="logo">John Burgers</a>
+    <button class="menu-btn" aria-expanded="false" aria-controls="menu">Menu</button>
+    <nav id="menu" class="menu" aria-label="Principal">
+      <ul>
+        <li><a href="cardapio.html">Cardápio</a></li>
+        <li><a href="historia.html">História</a></li>
+        <li><a href="lojas.html">Lojas</a></li>
+        <li><a href="trabalhe-conosco.html">Trabalhe conosco</a></li>
+        <li><a href="franqueado.html" class="menu-destaque">Seja um franqueado</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main>
+    <!-- No desktop as cenas ficam uma embaixo da outra.
+         No mobile (≤768px) este bloco vira um CARROSSEL horizontal. -->
+    <div class="cenas-wrap">
+      <div class="cenas" id="cenas">
+
+        <!-- ============ CENA 1 — A GRELHA ============ -->
+        <section class="cena cena-grill" id="cena1" aria-label="A grelha">
+          <!-- FILME real (frames de vídeo) — aparece quando existir em assets/frames -->
+          <canvas id="filme" class="filme" aria-hidden="true"></canvas>
+          <div class="vinheta" aria-hidden="true"></div>
+
+          <!-- RESERVA desenhada (usada enquanto não há filme) -->
+          <canvas id="fogo" aria-hidden="true"></canvas>
+          <div class="brilho" aria-hidden="true"></div>
+
+          <!-- grelha + burger + espátula (desenhados com CSS/SVG) -->
+          <div class="grill-cena" aria-hidden="true">
+            <div class="grelha"></div>
+
+            <svg class="espatula" viewBox="0 0 420 80">
+              <defs>
+                <linearGradient id="metal" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stop-color="#e8e8e8" />
+                  <stop offset="0.5" stop-color="#a9a9a9" />
+                  <stop offset="1" stop-color="#6d6d6d" />
+                </linearGradient>
+              </defs>
+              <!-- lâmina -->
+              <rect x="0" y="22" width="170" height="40" rx="6" fill="url(#metal)" />
+              <rect x="30" y="34" width="90" height="4" rx="2" fill="#555" opacity=".6" />
+              <rect x="30" y="46" width="90" height="4" rx="2" fill="#555" opacity=".6" />
+              <!-- pescoço -->
+              <path d="M168 36 L230 30 L230 46 L168 50 Z" fill="#8d8d8d" />
+              <!-- cabo de madeira -->
+              <rect x="226" y="26" width="190" height="24" rx="12" fill="#3b2416" />
+              <rect x="226" y="28" width="190" height="6" rx="3" fill="#5a3824" opacity=".7" />
+            </svg>
+
+            <div class="burger">
+              <div class="burger-face frente"></div>
+              <div class="burger-face verso"></div>
+            </div>
+          </div>
+
+          <div class="cena-texto">
+            <span class="rotulo revelar">Desde 1998 · Grelha a carvão</span>
+            <h1 class="titulo-display titulo-hero">
+              <span class="linha"><span>John</span></span>
+              <span class="linha"><span>Burgers</span></span>
+            </h1>
+            <p class="revelar">Blend de 180g, fogo de verdade e zero pressa. Cada burger é virado uma vez só — na hora certa.</p>
+            <div class="acoes revelar">
+              <a href="cardapio.html" class="btn btn-fogo">Ver cardápio</a>
+              <a href="lojas.html" class="btn btn-linha">Nossas lojas</a>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============ INTERVALO — LETREIRO ============ -->
+        <section class="cena cena-letreiro" id="letreiro" aria-label="John Burgers em poucas palavras" data-foguinhos>
+          <div class="faixas" aria-hidden="true">
+            <div class="faixa">
+              <div class="trilho">
+                <span>Brasa</span><i>●</i><span>Blend 180g</span><i>●</i><span>Desde 1998</span><i>●</i><span>John Burgers</span><i>●</i>
+              </div>
+            </div>
+            <div class="faixa faixa-contorno">
+              <div class="trilho">
+                <span>Grelha a carvão</span><i>●</i><span>Uma virada só</span><i>●</i><span>Zero pressa</span><i>●</i>
+              </div>
+            </div>
+          </div>
+          <div class="letreiro-texto">
+            <span class="rotulo">John Burgers</span>
+            <p>Do quintal de 1998 às cinco lojas de hoje: a mesma grelha a carvão, o blend moído na hora e o tempo que a carne pede.</p>
+          </div>
+        </section>
+
+        <!-- ============ CENA 2 — O BLEND ============ -->
+        <section class="cena cena-blend" id="cena2" aria-label="O blend">
+          <!-- FILME: o burger descansando na fumaça -->
+          <canvas id="filme2" class="filme" aria-hidden="true"></canvas>
+          <div class="vinheta" aria-hidden="true"></div>
+
+          <div class="blend-texto">
+            <span class="rotulo">O blend</span>
+            <!-- cada palavra separada para "sair da fumaça" uma por vez -->
+            <h2 class="titulo-display titulo-blend">
+              <span class="palavra">Carne</span> <span class="palavra">que</span><br>
+              <span class="palavra">tem</span> <span class="palavra destaque">história.</span>
+            </h2>
+            <p>Peito e acém moídos todo dia de manhã, na própria loja. Nada congelado, nada apressado.</p>
+          </div>
+
+          <!-- desktop: um número gigante por vez | mobile: os três em linha -->
+          <ul class="numeros">
+            <li><strong><span class="contador" data-alvo="180">180</span><small>g</small></strong><span>de blend, moído todo dia</span></li>
+            <li><strong><span class="contador" data-alvo="400">400</span><small>°C</small></strong><span>na grelha a carvão</span></li>
+            <li><strong><span class="contador" data-alvo="26">26</span><small> anos</small></strong><span>de brasa, desde 1998</span></li>
+          </ul>
+        </section>
+
+        <!-- ============ CENA 3 — OS CLÁSSICOS ============ -->
+        <!-- Desktop: galeria HORIZONTAL travada (o scroll vertical anda para o lado).
+             Mobile: lista vertical dentro do cartão do carrossel. -->
+        <section class="cena cena-classicos" id="cena3" aria-label="Os clássicos" data-foguinhos>
+          <div class="galeria">
+            <div class="trilho-galeria">
+
+              <div class="painel painel-intro">
+                <span class="rotulo">Os clássicos</span>
+                <h2 class="titulo-display">
+                  <span class="linha"><span>Três que</span></span>
+                  <span class="linha"><span>nunca <em>saem.</em></span></span>
+                </h2>
+                <p>Desde 1998 no cardápio. Já trocamos de carvão, de grelha e de endereço — a receita, nunca.</p>
+              </div>
+
+              <article class="prato">
+                <div class="prato-foto"><img src="assets/fotos/the-john.webp" alt="Burger com cheddar, onion rings e maionese no pão brioche" width="1200" height="800"></div>
+                <span class="prato-num" aria-hidden="true">01</span>
+                <div class="prato-info">
+                  <span class="rotulo">O mais pedido</span>
+                  <h3>The John</h3>
+                  <p>Blend 180g, cheddar inglês, cebola crocante e maionese da casa no brioche.</p>
+                  <span class="preco">R$ 38,90</span>
+                </div>
+              </article>
+
+              <article class="prato">
+                <div class="prato-foto"><img src="assets/fotos/smoke-bacon.webp" alt="Burger com bacon, cebola caramelizada e molho cremoso" width="1200" height="800"></div>
+                <span class="prato-num" aria-hidden="true">02</span>
+                <div class="prato-info">
+                  <span class="rotulo">Defumado na casa</span>
+                  <h3>Smoke Bacon</h3>
+                  <p>Bacon defumado aqui mesmo, barbecue de rapadura e cebola na manteiga.</p>
+                  <span class="preco">R$ 42,90</span>
+                </div>
+              </article>
+
+              <article class="prato">
+                <div class="prato-foto"><img src="assets/fotos/brasa-dupla.webp" alt="Burger com várias carnes empilhadas, queijo derretido e bacon" width="1200" height="800"></div>
+                <span class="prato-num" aria-hidden="true">03</span>
+                <div class="prato-info">
+                  <span class="rotulo">Para quem chegou com fome</span>
+                  <h3>Brasa Dupla</h3>
+                  <p>Smash na brasa, queijo prato duplo, bacon e o molho que ninguém conta a receita.</p>
+                  <span class="preco">R$ 44,90</span>
+                </div>
+              </article>
+
+              <div class="painel painel-cta">
+                <img src="assets/fotos/classico.webp" alt="" width="1200" height="800">
+                <div>
+                  <span class="rotulo">Tem mais 10 no cardápio</span>
+                  <h3 class="titulo-display">Fome<br>de mais?</h3>
+                  <a href="cardapio.html" class="btn btn-fogo">Ver cardápio completo →</a>
+                </div>
+              </div>
+
+            </div>
+          </div>
+          <div class="galeria-progresso" aria-hidden="true"><span></span></div>
+        </section>
+
+      </div>
+
+      <!-- bolinhas do carrossel (só aparecem no mobile) -->
+      <div class="carrossel-pontos" aria-label="Navegar entre cenas">
+        <button aria-label="Cena 1" class="ativo"></button>
+        <button aria-label="Letreiro"></button>
+        <button aria-label="Cena 2"></button>
+        <button aria-label="Cena 3"></button>
+      </div>
+    </div>
+  </main>
+
+  <!-- ================= RODAPÉ ================= -->
+  <footer class="rodape" data-foguinhos>
+    <div>
+      <a href="index.html" class="logo">John Burgers</a>
+      <p>Brasa de verdade desde 1998.</p>
+    </div>
+    <div>
+      <h4>Navegue</h4>
+      <ul>
+        <li><a href="cardapio.html">Cardápio</a></li>
+        <li><a href="historia.html">História</a></li>
+        <li><a href="lojas.html">Lojas</a></li>
+      </ul>
+    </div>
+    <div>
+      <h4>Junte-se</h4>
+      <ul>
+        <li><a href="trabalhe-conosco.html">Trabalhe conosco</a></li>
+        <li><a href="franqueado.html">Seja um franqueado</a></li>
+      </ul>
+    </div>
+    <div>
+      <h4>Horário</h4>
+      <ul>
+        <li>Ter–Dom · 18h às 23h30</li>
+        <li>Sáb · 12h às 0h</li>
+      </ul>
+    </div>
+    <p class="rodape-fim">© 2026 John Burgers · Projeto de estudo — marca fictícia.</p>
+  </footer>
+
+  <!-- bibliotecas (CDN) -->
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+  <script src="https://unpkg.com/lenis@1.1.13/dist/lenis.min.js"></script>
+
+  <!-- nossos scripts -->
+  <script src="js/nav.js"></script>
+  <script src="js/fogo.js"></script>
+  <script src="js/sequencia.js"></script>
+  <script src="js/foguinhos.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

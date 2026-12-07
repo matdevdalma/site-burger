@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Trabalhe conosco — John Burgers</title>
+  <script src="js/transicao.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/paginas.css">
+</head>
+<body>
+  <header class="topo">
+    <a href="index.html" class="logo">John Burgers</a>
+    <button class="menu-btn" aria-expanded="false" aria-controls="menu">Menu</button>
+    <nav id="menu" class="menu" aria-label="Principal">
+      <ul>
+        <li><a href="cardapio.html">Cardápio</a></li>
+        <li><a href="historia.html">História</a></li>
+        <li><a href="lojas.html">Lojas</a></li>
+        <li><a href="trabalhe-conosco.html">Trabalhe conosco</a></li>
+        <li><a href="franqueado.html" class="menu-destaque">Seja um franqueado</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main data-foguinhos>
+    <section class="pagina-hero">
+      <span class="rotulo">Trabalhe conosco</span>
+      <h1 class="titulo-display">Vem pra<br>perto do fogo.</h1>
+      <p>Grelheiros, atendimento, delivery e escritório. Ninguém aqui precisa saber tudo — só precisa gostar de fazer bem feito.</p>
+    </section>
+
+    <section class="conteudo">
+      <div class="vantagens">
+        <div><strong>Refeição</strong><span>Burger por conta da casa em todo turno.</span></div>
+        <div><strong>Escola da brasa</strong><span>Treinamento pago antes de assumir a grelha.</span></div>
+        <div><strong>Crescer</strong><span>Metade dos gerentes começou no balcão.</span></div>
+      </div>
+
+      <h2>Mande seu interesse</h2>
+      <form class="form" data-form-demo>
+        <label>Nome completo<input type="text" name="nome" autocomplete="name" data-regras="obrigatorio nome"></label>
+        <label>E-mail<input type="email" name="email" autocomplete="email" data-regras="obrigatorio email"></label>
+        <label>WhatsApp<input type="tel" name="telefone" autocomplete="tel" inputmode="numeric" placeholder="(11) 91234-5678" data-mascara="telefone" data-regras="obrigatorio telefone"></label>
+        <label>Área
+          <select name="area" data-regras="obrigatorio">
+            <option value="">Escolha</option>
+            <option>Grelha / cozinha</option>
+            <option>Atendimento</option>
+            <option>Delivery</option>
+            <option>Escritório</option>
+          </select>
+        </label>
+        <label class="cheio">Loja de interesse
+          <select name="loja">
+            <option>Qualquer uma</option>
+            <option>Pinheiros</option>
+            <option>Moema</option>
+            <option>Vila Madalena</option>
+            <option>Campinas</option>
+            <option>Curitiba</option>
+          </select>
+        </label>
+        <label class="cheio">Conte um pouco sobre você<textarea name="sobre" rows="5" data-regras="obrigatorio min:30"></textarea></label>
+        <label class="cheio check"><input type="checkbox" name="aceite" data-regras="obrigatorio"> Aceito ser contatado pela John Burgers sobre vagas.</label>
+        <button type="submit" class="btn btn-fogo">Enviar</button>
+        <p class="form-aviso" role="status"></p>
+      </form>
+    </section>
+  </main>
+
+  <footer class="rodape" data-foguinhos>
+    <div><a href="index.html" class="logo">John Burgers</a><p>Brasa de verdade desde 1998.</p></div>
+    <div><h4>Navegue</h4><ul><li><a href="cardapio.html">Cardápio</a></li><li><a href="historia.html">História</a></li><li><a href="lojas.html">Lojas</a></li></ul></div>
+    <div><h4>Junte-se</h4><ul><li><a href="trabalhe-conosco.html">Trabalhe conosco</a></li><li><a href="franqueado.html">Seja um franqueado</a></li></ul></div>
+    <div><h4>Horário</h4><ul><li>Ter–Dom · 18h às 23h30</li><li>Sáb · 12h às 0h</li></ul></div>
+    <p class="rodape-fim">© 2026 John Burgers · Projeto de estudo — marca fictícia.</p>
+  </footer>
+
+  <script src="js/nav.js"></script>
+  <script src="js/paginas.js"></script>
+  <script src="js/foguinhos.js"></script>
+  <script src="js/form.js"></script>
+</body>
+</html>

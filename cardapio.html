@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cardápio — John Burgers</title>
+  <script src="js/transicao.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/cardapio.css">
+</head>
+<body class="pg-cardapio">
+  <!-- chamas finas atrás de tudo (camada fixa) -->
+  <div class="fundo-foguinhos" data-foguinhos aria-hidden="true"></div>
+
+  <!-- Aqui o site "muda de cara": visual claro de app de delivery -->
+  <header class="loja-topo">
+    <a href="index.html" class="voltar">← Voltar ao site</a>
+    <div class="loja-info">
+      <div class="loja-avatar" aria-hidden="true">JB</div>
+      <div>
+        <h1>John Burgers</h1>
+        <p>Hambúrgueres · <span class="nota">★ 4,8</span> · 30–45 min · Entrega R$ 6,90</p>
+        <p class="aberto">● Aberto até 23h30</p>
+      </div>
+    </div>
+    <input type="search" id="busca" class="busca" placeholder="Buscar no cardápio" aria-label="Buscar no cardápio">
+  </header>
+
+  <!-- abas de categoria (geradas pelo JS) -->
+  <nav class="categorias" id="categorias" aria-label="Categorias"></nav>
+
+  <!-- lista de itens (gerada pelo JS) -->
+  <main class="lista" id="lista"></main>
+
+  <!-- barra da sacola -->
+  <button class="barra-sacola" id="barraSacola" hidden>
+    <span id="sacolaQtd">0 itens</span>
+    <strong>Ver sacola</strong>
+    <span id="sacolaTotal">R$ 0,00</span>
+  </button>
+
+  <!-- gaveta da sacola + fechamento do pedido -->
+  <div class="gaveta" id="gaveta" hidden>
+    <div class="gaveta-painel" role="dialog" aria-modal="true" aria-labelledby="tituloSacola">
+      <div class="gaveta-topo">
+        <h2 id="tituloSacola">Sua sacola</h2>
+        <button type="button" id="fecharSacola" aria-label="Fechar sacola">✕</button>
+      </div>
+
+      <ul id="itensSacola"></ul>
+
+      <form id="formPedido" class="form-pedido">
+        <fieldset class="tipo-pedido">
+          <legend>Como você quer receber?</legend>
+          <label><input type="radio" name="tipo" value="entrega" checked> Entrega</label>
+          <label><input type="radio" name="tipo" value="retirada"> Retirar na loja</label>
+        </fieldset>
+
+        <label>Nome completo<input name="nome" autocomplete="name" data-regras="obrigatorio nome"></label>
+        <label>WhatsApp<input name="telefone" type="tel" inputmode="numeric" autocomplete="tel" placeholder="(11) 91234-5678" data-mascara="telefone" data-regras="obrigatorio telefone"></label>
+
+        <!-- some quando é retirada (e o validador ignora campos escondidos) -->
+        <div id="blocoEndereco" class="bloco-endereco">
+          <label class="largo">Rua<input name="rua" autocomplete="address-line1" data-regras="obrigatorio"></label>
+          <label>Número<input name="numero" inputmode="numeric" data-regras="obrigatorio"></label>
+          <label>Bairro<input name="bairro" data-regras="obrigatorio"></label>
+          <label class="largo">Complemento (opcional)<input name="complemento" autocomplete="address-line2"></label>
+        </div>
+
+        <label>Pagamento
+          <select name="pagamento" data-regras="obrigatorio">
+            <option value="">Escolha</option>
+            <option>Pix</option>
+            <option>Cartão na entrega</option>
+            <option>Dinheiro</option>
+          </select>
+        </label>
+        <label id="blocoTroco" hidden>Troco para quanto? (opcional)<input name="troco" inputmode="decimal" placeholder="Ex.: 100"></label>
+        <label>Observações (opcional)<textarea name="obs" rows="2" placeholder="Ex.: sem cebola no The John"></textarea></label>
+
+        <div class="resumo">
+          <div><span>Subtotal</span><span id="resumoSubtotal">R$ 0,00</span></div>
+          <div><span>Entrega</span><span id="resumoEntrega">R$ 0,00</span></div>
+          <div class="resumo-total"><span>Total</span><strong id="gavetaTotal">R$ 0,00</strong></div>
+        </div>
+        <p class="aviso-minimo" id="avisoMinimo" hidden></p>
+
+        <button type="submit" class="btn-pedir" id="finalizar">Enviar pedido pelo WhatsApp</button>
+        <p class="pedido-status" id="pedidoStatus" role="status"></p>
+      </form>
+    </div>
+  </div>
+
+  <script src="js/foguinhos.js"></script>
+  <script src="js/form.js"></script>
+  <script src="js/cardapio.js"></script>
+</body>
+</html>

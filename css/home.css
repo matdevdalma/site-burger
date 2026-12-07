@@ -1,0 +1,513 @@
+/* ==========================================================
+   HOME — as cenas cinematográficas
+   ========================================================== */
+
+.cena {
+  position: relative;
+  min-height: 100vh;
+  overflow: hidden;
+}
+
+/* ---------------- CENA 1: A GRELHA ---------------- */
+.cena-grill {
+  height: 100vh;
+  /* canto superior direito "livre": preto com leve tom quente */
+  background: radial-gradient(ellipse at 85% 10%, #1c1411 0%, var(--preto) 55%);
+}
+
+/* O fogo ocupa a tela toda, mas uma MÁSCARA apaga o canto de cima/direita.
+   Resultado: chama em ~60% da tela (baixo + esquerda). */
+#fogo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  -webkit-mask-image: radial-gradient(ellipse 80% 95% at 22% 100%, #000 40%, transparent 78%);
+          mask-image: radial-gradient(ellipse 80% 95% at 22% 100%, #000 40%, transparent 78%);
+}
+
+.brilho {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse 55% 45% at 25% 95%, rgba(255, 90, 20, 0.35), transparent 70%);
+}
+
+/* ---------- FILME REAL (quando existir) — vale para as cenas 1 e 2 ---------- */
+.filme,
+.vinheta { display: none; }
+
+.com-filme .filme {
+  display: block;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.com-filme .vinheta {
+  display: block;
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+
+/* cena 1: escurece o canto de cima/direita (onde fica o texto) + bordas */
+.cena-grill.com-filme .vinheta {
+  background:
+    radial-gradient(ellipse 60% 60% at 92% 0%, rgba(10, 8, 7, 0.92), transparent 70%),
+    radial-gradient(ellipse at 40% 60%, transparent 50%, rgba(0, 0, 0, 0.65));
+}
+
+/* com filme, a versão desenhada sai de cena */
+.com-filme #fogo,
+.com-filme .brilho,
+.com-filme .grill-cena { display: none; }
+
+/* palco da grelha: ~40% da largura, na frente do fogo */
+.grill-cena {
+  position: absolute;
+  left: 5vw;
+  bottom: 4vh;
+  width: min(44vw, 680px);
+  aspect-ratio: 16 / 10;
+  perspective: 900px; /* dá profundidade ao giro 3D do burger */
+  z-index: 2;
+}
+
+.grelha {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 48%;
+  transform: rotateX(58deg);
+  transform-origin: bottom;
+  border: 6px solid #2b2420;
+  border-radius: 6px;
+  background:
+    repeating-linear-gradient(90deg, #3a322d 0 7px, #120e0c 7px 9px, transparent 9px 34px);
+  box-shadow:
+    inset 0 -20px 60px rgba(255, 100, 30, 0.45),
+    0 0 90px rgba(255, 90, 20, 0.3);
+}
+
+.espatula {
+  position: absolute;
+  left: 40%;
+  bottom: 22%;
+  width: 78%;
+  z-index: 2;
+  filter: drop-shadow(0 8px 10px rgba(0, 0, 0, 0.6));
+  will-change: transform;
+}
+
+/* o burger tem DUAS faces (frente e verso) — o giro 3D mostra uma ou outra */
+.burger {
+  position: absolute;
+  left: 24%;
+  bottom: 26%;
+  width: 46%;
+  aspect-ratio: 2.4 / 1;
+  transform-style: preserve-3d;
+  z-index: 3;
+  will-change: transform;
+}
+
+.burger-face {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  box-shadow: 0 12px 0 #3a170c, 0 24px 30px rgba(0, 0, 0, 0.6);
+}
+
+/* lado de cima: ainda avermelhado (mal passado) */
+.frente {
+  background: radial-gradient(ellipse at 40% 35%, #b85a40 0%, #8a3a26 45%, #5a2416 100%);
+}
+
+/* lado de baixo: tostado com marcas da grelha */
+.verso {
+  transform: rotateX(180deg);
+  background:
+    repeating-linear-gradient(115deg, transparent 0 18px, rgba(0, 0, 0, 0.55) 18px 25px),
+    radial-gradient(ellipse at 40% 35%, #7a3f22, #4a2210 60%, #2a1207);
+}
+
+/* texto no canto livre (cima/direita) */
+.cena-grill .cena-texto {
+  position: absolute;
+  right: var(--margem);
+  top: calc(var(--topo) + 8vh);
+  max-width: min(520px, 40vw);
+  text-align: right;
+  z-index: 4;
+}
+
+.titulo-hero {
+  font-size: clamp(3.5rem, 9vw, 9rem);
+  margin: 0.6rem 0 1.2rem;
+}
+
+/* máscara para revelar o título linha por linha.
+   padding em cima + margem negativa = espaço para acentos (Ê, Ó) sem cortar */
+.linha { display: block; overflow: hidden; padding-top: 0.12em; margin-top: -0.12em; }
+.linha > span { display: block; }
+
+.cena-texto p { color: var(--texto-suave); max-width: 38ch; margin-left: auto; }
+.acoes { display: flex; gap: 0.8rem; justify-content: flex-end; margin-top: 1.8rem; flex-wrap: wrap; }
+
+
+/* "fade to black": o vídeo da cena 1 escurece embaixo e o da cena 2
+   nasce do preto em cima → a passagem pelo letreiro fica suave */
+@media (min-width: 769px) {
+  .cena-grill::after,
+  .cena-blend::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 16vh;
+    z-index: 3;
+    pointer-events: none;
+  }
+  .cena-grill::after { bottom: 0; background: linear-gradient(transparent, var(--preto)); }
+  .cena-blend::before { top: 0; background: linear-gradient(var(--preto), transparent); }
+}
+
+/* ---------------- INTERVALO: LETREIRO ---------------- */
+.cena-letreiro {
+  min-height: 75vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 8vh;
+  padding: 12vh 0;
+  background: var(--preto);
+}
+
+/* as duas faixas levemente inclinadas = mais movimento, mais "cinema" */
+.faixas {
+  transform: rotate(-4deg) scale(1.08);
+  display: grid;
+  gap: 0.5vh;
+}
+
+.faixa { overflow: hidden; white-space: nowrap; }
+.trilho { display: inline-flex; align-items: center; will-change: transform; }
+
+.trilho span {
+  font-family: var(--fonte-display);
+  font-size: clamp(4rem, 11vw, 11rem);
+  line-height: 1.05;
+  text-transform: uppercase;
+  padding: 0 0.35em;
+}
+.trilho i {
+  font-style: normal;
+  font-size: clamp(1rem, 2.5vw, 2.2rem);
+  color: var(--fogo);
+}
+
+/* segunda faixa: só o contorno das letras */
+.faixa-contorno span {
+  color: transparent;
+  -webkit-text-stroke: 1.5px rgba(243, 236, 230, 0.55);
+}
+
+.letreiro-texto {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 2rem;
+  padding: 0 var(--margem);
+}
+.letreiro-texto p { color: var(--texto-suave); max-width: 46ch; text-align: right; }
+
+/* ---------------- CENA 2: O BLEND (fumaça) ---------------- */
+.cena-blend {
+  height: 100vh;
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  align-items: center;
+  gap: 6vw;
+  padding: calc(var(--topo) + 6vh) var(--margem) 8vh;
+  background: var(--preto);
+}
+
+/* conteúdo sempre acima do filme e da vinheta */
+.blend-texto,
+.numeros { position: relative; z-index: 2; }
+
+/* escurece o lado DIREITO (texto), deixando o burger à esquerda visível */
+.cena-blend.com-filme .vinheta {
+  background:
+    radial-gradient(ellipse 55% 45% at 100% 100%, rgba(10, 8, 7, 0.85), transparent 75%),
+    linear-gradient(to left, rgba(10, 8, 7, 0.9) 0%, rgba(10, 8, 7, 0.45) 40%, transparent 65%),
+    radial-gradient(ellipse at 35% 60%, transparent 45%, rgba(0, 0, 0, 0.7));
+}
+
+.titulo-blend { font-size: clamp(3rem, 7vw, 7rem); margin: 1rem 0 1.5rem; }
+.palavra { display: inline-block; }
+.palavra.destaque { color: var(--fogo); }
+.cena-blend p { color: var(--texto); max-width: 42ch; }
+
+.numeros { list-style: none; display: grid; gap: 2.5rem; }
+.numeros li { border-top: 1px solid var(--linha); padding-top: 1rem; }
+.numeros strong {
+  display: block;
+  font-family: var(--fonte-display);
+  font-weight: 400;
+  font-size: clamp(3rem, 6vw, 5.5rem);
+  line-height: 1;
+  color: var(--brasa);
+}
+.numeros small { font-size: 0.45em; margin-left: 0.05em; }
+.numeros li > span { font-size: 0.8rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--texto-suave); }
+
+/* DESKTOP ANIMADO (o JS adiciona .animada):
+   texto FIXO embaixo à direita; números se revezam acima dele */
+.cena-blend.animada { display: block; }
+.cena-blend.animada .numeros { position: absolute; inset: 0; pointer-events: none; }
+.cena-blend.animada .blend-texto,
+.cena-blend.animada .numeros li {
+  position: absolute;
+  right: var(--margem);
+  width: min(46vw, 640px);
+  text-align: right;
+}
+.cena-blend.animada .numeros li { top: 38%; }   /* o JS completa com yPercent: -50 */
+.cena-blend.animada .blend-texto { bottom: 8vh; }
+.cena-blend.animada .titulo-blend { font-size: clamp(2.5rem, 5vw, 5rem); margin: 0.6rem 0 1rem; }
+.cena-blend.animada .blend-texto p { margin-left: auto; }
+.cena-blend.animada .numeros li { border: 0; padding: 0; opacity: 0; }
+.cena-blend.animada .numeros strong { font-size: clamp(6rem, 15vw, 15rem); line-height: 0.9; }
+.cena-blend.animada .numeros li > span { font-size: 0.9rem; }
+
+/* ---------------- CENA 3: OS CLÁSSICOS (galeria horizontal) ---------------- */
+.cena-classicos {
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  border-top: 1px solid var(--linha);
+}
+
+/* sem JS/animação: dá pra rolar para o lado normalmente */
+.galeria { overflow-x: auto; }
+.cena-classicos.animada .galeria { overflow: visible; }
+
+.trilho-galeria {
+  display: flex;
+  align-items: center;
+  gap: 4vw;
+  width: max-content;
+  padding: calc(var(--topo) / 2) var(--margem) 0;
+  will-change: transform;
+}
+
+.painel-intro { width: min(36vw, 520px); flex-shrink: 0; }
+.painel-intro h2 { font-size: clamp(3rem, 7vw, 7rem); margin: 1rem 0 1.5rem; }
+.painel-intro em { font-style: normal; color: var(--fogo); }
+.painel-intro p { color: var(--texto-suave); max-width: 36ch; }
+
+/* card do prato: foto ocupando tudo + informações por cima */
+.prato {
+  position: relative;
+  flex-shrink: 0;
+  width: min(52vw, 860px);
+  height: 68vh;
+  border-radius: 18px;
+  overflow: hidden;
+  background: var(--carvao);
+}
+
+.prato-foto { position: absolute; inset: 0; overflow: hidden; }
+/* a foto é MAIS LARGA que o card: sobra espaço para o parallax deslizar */
+.prato-foto img {
+  position: absolute;
+  top: 0;
+  left: -15%;
+  width: 130%;
+  max-width: none;   /* o base.css limita imagens a 100%: aqui precisamos de mais */
+  height: 100%;
+  object-fit: cover;
+}
+.prato::after { /* degradê para o texto ficar legível */
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(10, 8, 7, 0.92) 0%, rgba(10, 8, 7, 0.4) 40%, transparent 65%);
+}
+
+.prato-num {
+  position: absolute;
+  top: 1.2rem;
+  right: 1.6rem;
+  z-index: 2;
+  font-family: var(--fonte-display);
+  font-size: clamp(4rem, 9vw, 9rem);
+  line-height: 1;
+  color: transparent;
+  -webkit-text-stroke: 1.5px rgba(255, 179, 71, 0.7);
+}
+
+.prato-info {
+  position: absolute;
+  left: 2rem;
+  right: 2rem;
+  bottom: 1.8rem;
+  z-index: 2;
+}
+.prato-info h3 {
+  font-family: var(--fonte-display);
+  font-weight: 400;
+  font-size: clamp(2.8rem, 5.5vw, 5.5rem);
+  line-height: 0.95;
+  text-transform: uppercase;
+  margin: 0.4rem 0 0.6rem;
+}
+.prato-info p { color: var(--texto); max-width: 44ch; margin-bottom: 0.8rem; }
+.preco { color: var(--brasa); font-weight: 700; font-size: 1.2rem; }
+
+/* painel final com foto de fundo */
+.painel-cta {
+  position: relative;
+  flex-shrink: 0;
+  width: min(40vw, 640px);
+  height: 68vh;
+  border-radius: 18px;
+  overflow: hidden;
+  display: flex;
+  align-items: flex-end;
+  padding: 2rem;
+}
+.painel-cta img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.55; }
+.painel-cta::before { content: ''; position: absolute; inset: 0; background: linear-gradient(to top, var(--preto) 10%, transparent 70%); z-index: 1; }
+.painel-cta > div { position: relative; z-index: 2; }
+.painel-cta h3 { font-size: clamp(3rem, 6vw, 6rem); margin: 0.6rem 0 1.4rem; }
+
+/* barra de progresso da galeria */
+#cena3 .galeria-progresso { /* id: vence a regra [data-foguinhos] > * que força position: relative */
+  position: absolute;
+  left: var(--margem);
+  right: var(--margem);
+  bottom: 3.5vh;
+  height: 2px;
+  background: var(--linha);
+  display: none;
+}
+#cena3.animada .galeria-progresso { display: block; }
+.galeria-progresso span {
+  display: block;
+  height: 100%;
+  background: var(--fogo);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+
+.carrossel-pontos { display: none; }
+
+/* ==========================================================
+   MOBILE: as cenas viram CARROSSEL horizontal
+   scroll-snap faz cada cena "encaixar" na tela.
+   ========================================================== */
+@media (max-width: 768px) {
+  .cenas-wrap { position: relative; }
+
+  .cenas {
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+  .cenas::-webkit-scrollbar { display: none; }
+
+  .cena {
+    flex: 0 0 100%;
+    height: 100svh;
+    min-height: 0;
+    scroll-snap-align: start;
+    overflow-y: auto;
+    border-top: 0;
+  }
+
+  /* cena 1: texto em cima, grelha embaixo, fogo centralizado */
+  #fogo {
+    -webkit-mask-image: radial-gradient(ellipse 110% 70% at 50% 100%, #000 40%, transparent 80%);
+            mask-image: radial-gradient(ellipse 110% 70% at 50% 100%, #000 40%, transparent 80%);
+  }
+  .cena-grill .cena-texto {
+    left: var(--margem);
+    right: var(--margem);
+    top: calc(var(--topo) + 2vh);
+    max-width: none;
+    text-align: left;
+  }
+  .cena-texto p { margin-left: 0; }
+  .acoes { justify-content: flex-start; }
+  .titulo-hero { font-size: clamp(3.5rem, 18vw, 6rem); }
+
+  /* no vídeo vertical o texto fica em cima: escurece a metade de cima */
+  .cena-grill.com-filme .vinheta {
+    background:
+      linear-gradient(to bottom, rgba(10, 8, 7, 0.92) 0%, rgba(10, 8, 7, 0.6) 40%, transparent 65%),
+      radial-gradient(ellipse at 50% 70%, transparent 50%, rgba(0, 0, 0, 0.6));
+  }
+  .grill-cena { left: 50%; transform: translateX(-50%); width: 94vw; bottom: 8vh; }
+
+  .cena-blend { grid-template-columns: 1fr; gap: 1.6rem; align-content: start; height: 100svh; }
+  /* cena 2 no celular: texto + números em cima, burger livre embaixo */
+  .cena-blend.com-filme .vinheta {
+    background:
+      linear-gradient(to bottom, rgba(10, 8, 7, 0.95) 0%, rgba(10, 8, 7, 0.75) 45%, transparent 68%),
+      radial-gradient(ellipse at 50% 75%, transparent 45%, rgba(0, 0, 0, 0.6));
+  }
+  .titulo-blend { margin: 0.6rem 0 0.8rem; }
+  .numeros { grid-template-columns: repeat(3, 1fr); gap: 1rem; }
+  .numeros strong { font-size: 2.4rem; }
+  .numeros li > span { font-size: 0.6rem; letter-spacing: 0.1em; }
+
+  .cena-letreiro { gap: 6vh; }
+  .trilho span { font-size: 22vw; }
+  .letreiro-texto { flex-direction: column; gap: 0.8rem; }
+  .letreiro-texto p { text-align: left; }
+
+  /* cena 3 no celular: lista vertical dentro do cartão do carrossel */
+  .cena-classicos { justify-content: flex-start; height: 100svh; padding: calc(var(--topo) + 2vh) 0 4.5rem; }
+  .galeria { overflow: visible; }
+  .trilho-galeria { flex-direction: column; align-items: stretch; width: auto; gap: 1.2rem; padding: 0 var(--margem); }
+  .painel-intro { width: auto; }
+  .painel-intro h2 { font-size: 3.4rem; margin: 0.6rem 0 0.8rem; }
+  .prato, .painel-cta { width: auto; height: 62vw; }
+  .prato-foto img { left: 0; width: 100%; }
+  .prato-num { font-size: 3.2rem; top: 0.8rem; right: 1rem; }
+  .prato-info { left: 1rem; right: 1rem; bottom: 1rem; }
+  .prato-info h3 { font-size: 2.2rem; }
+  .prato-info p { display: none; }
+  .prato-info .rotulo { font-size: 0.6rem; }
+  .painel-cta { height: auto; min-height: 50vw; padding: 1.4rem; }
+  .painel-cta h3 { font-size: 2.6rem; }
+
+  .carrossel-pontos {
+    display: flex;
+    gap: 0.6rem;
+    position: absolute;
+    bottom: 1.4rem;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 10;
+  }
+  .carrossel-pontos button {
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+    border: 0;
+    background: rgba(255, 255, 255, 0.35);
+    transition: width 0.3s, background 0.3s;
+  }
+  .carrossel-pontos button.ativo { width: 24px; background: var(--fogo); }
+}

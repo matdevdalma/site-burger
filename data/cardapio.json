@@ -1,0 +1,48 @@
+{
+  "loja": {
+    "nome": "John Burgers",
+    "whatsapp": "",
+    "taxaEntrega": 6.9,
+    "pedidoMinimo": 25
+  },
+  "categorias": [
+    {
+      "nome": "Mais pedidos",
+      "itens": [
+        { "id": "john", "nome": "The John", "desc": "Blend 180g, cheddar inglês, cebola caramelizada, pão brioche.", "preco": 38.9, "tag": "Mais vendido" },
+        { "id": "smoke", "nome": "Smoke Bacon", "desc": "Blend 180g, bacon defumado na casa, barbecue de rapadura, picles.", "preco": 42.9 }
+      ]
+    },
+    {
+      "nome": "Burgers da brasa",
+      "itens": [
+        { "id": "dupla", "nome": "Brasa Dupla", "desc": "Dois smash 90g, queijo prato duplo, molho da casa.", "preco": 44.9 },
+        { "id": "blue", "nome": "Blue Fire", "desc": "Blend 180g, gorgonzola, rúcula, geleia de pimenta.", "preco": 43.9, "tag": "Picante" },
+        { "id": "salad", "nome": "Old Salad", "desc": "Blend 180g, alface americana, tomate, cebola roxa, maionese verde.", "preco": 36.9 },
+        { "id": "veggie", "nome": "Veggie Grill", "desc": "Burger de grão-de-bico e cogumelos, queijo coalho, pesto.", "preco": 37.9, "tag": "Vegetariano" }
+      ]
+    },
+    {
+      "nome": "Acompanhamentos",
+      "itens": [
+        { "id": "fritas", "nome": "Fritas da casa", "desc": "Corte rústico, sal defumado. Serve 2.", "preco": 18.9 },
+        { "id": "onion", "nome": "Onion rings", "desc": "Anéis de cebola empanados na cerveja.", "preco": 21.9 },
+        { "id": "cheddar", "nome": "Fritas com cheddar e bacon", "desc": "Cheddar cremoso e farofa de bacon.", "preco": 26.9 }
+      ]
+    },
+    {
+      "nome": "Bebidas",
+      "itens": [
+        { "id": "refri", "nome": "Refrigerante lata", "desc": "350 ml.", "preco": 7.5 },
+        { "id": "limonada", "nome": "Limonada da casa", "desc": "Limão, hortelã e rapadura. 500 ml.", "preco": 13.9 },
+        { "id": "milk", "nome": "Milkshake de doce de leite", "desc": "400 ml, chantilly e farofa de biscoito.", "preco": 22.9 }
+      ]
+    },
+    {
+      "nome": "Sobremesas",
+      "itens": [
+        { "id": "brownie", "nome": "Brownie na brasa", "desc": "Brownie aquecido na grelha com sorvete de creme.", "preco": 19.9 }
+      ]
+    }
+  ]
+}
