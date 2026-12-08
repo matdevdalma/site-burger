@@ -26,6 +26,8 @@ const fogo = criarFogo(document.getElementById('fogo'), {
 // ---------- 2. ROLAGEM SUAVE ----------
 if (!ehMobile && !reduzirMovimento) {
   const lenis = new Lenis();
+  lenis.stop();                                      // parada enquanto a tela de carregamento está na frente
+  carregamento.pronto.then(() => lenis.start());
   lenis.on('scroll', ScrollTrigger.update);         // avisa o ScrollTrigger a cada rolagem
   gsap.ticker.add((t) => lenis.raf(t * 1000));       // Lenis anda no mesmo "relógio" do GSAP
   gsap.ticker.lagSmoothing(0);
@@ -34,10 +36,12 @@ if (!ehMobile && !reduzirMovimento) {
 // ---------- 3. REVELAÇÃO DO TÍTULO ----------
 // cada palavra está dentro de uma .linha com overflow:hidden;
 // começa 100% para baixo (escondida) e sobe para o lugar.
+// Só começa quando a tela de carregamento sai (senão acontece escondido atrás dela)
 if (!reduzirMovimento) {
-  gsap.timeline({ delay: 0.2 })
+  const revelar = gsap.timeline({ paused: true, delay: 0.2 })
     .from('.titulo-hero .linha > span', { yPercent: 110, duration: 1.1, stagger: 0.12, ease: 'power4.out' })
     .from('.cena-grill .revelar', { opacity: 0, y: 20, duration: 0.8, stagger: 0.1 }, '-=0.6');
+  carregamento.pronto.then(() => revelar.play());
 }
 
 // ---------- 4. CENA 1: A VIRADA ----------
@@ -221,10 +225,23 @@ function revelarClassicosAoAparecer() {
 // Carrega os dois filmes ANTES de criar as cenas travadas: o ScrollTrigger
 // precisa criar os "pins" na ordem da página (cena 1, depois cena 2).
 // Se um filme não existir, ele vem null e a cena usa a reserva.
-Promise.all([
-  criarSequencia(document.getElementById('filme'), FILME),
-  criarSequencia(document.getElementById('filme2'), FILME_FUMACA),
-]).then(([filme1, filme2]) => {
+//
+// Prioridade de download:
+//   1º a cena 1 inteira (a tela de carregamento mostra o progresso)
+//   2º a fumaça da cena 2, só quando a tela de carregamento sai
+const sequencia1 = criarSequencia(document.getElementById('filme'), {
+  ...FILME,
+  aoProgresso: (fracao) => {
+    carregamento.progresso(fracao);
+    if (fracao >= 1) carregamento.concluir();
+  },
+});
+const sequencia2 = criarSequencia(document.getElementById('filme2'), FILME_FUMACA);
+
+sequencia1.then((filme1) => { if (!filme1) carregamento.concluir(); }); // sem filme: nada a esperar
+carregamento.pronto.then(() => sequencia2.then((filme2) => filme2?.liberar()));
+
+Promise.all([sequencia1, sequencia2]).then(([filme1, filme2]) => {
   if (reduzirMovimento) {
     filme1?.irPara(0.5); // um quadro parado de cada filme
     filme2?.irPara(0.5);
@@ -268,11 +285,11 @@ Promise.all([
   // MOBILE: carrossel → os filmes rodam sozinhos em loop
   mm.add('(max-width: 768px)', () => {
     if (filme1) {
-      filme1.criarAnimacao({ duration: filme1.total / FILME.fps, repeat: -1, repeatDelay: 0.8 });
+      filme1.criarAnimacao({ duration: filme1.segundos, repeat: -1, repeatDelay: 0.8 });
     } else {
       criarTimelineVirada().repeat(-1).repeatDelay(1.5).play();
     }
-    if (filme2) filme2.criarAnimacao({ duration: filme2.total / FILME_FUMACA.fps, repeat: -1 });
+    if (filme2) filme2.criarAnimacao({ duration: filme2.segundos, repeat: -1 });
     revelarBlendAoAparecer();
     revelarClassicosAoAparecer();
     observarContadores();

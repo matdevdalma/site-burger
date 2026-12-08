@@ -8,7 +8,7 @@
   --tinta: #1d1d1d;
   --cinza: #717171;
   --borda: #e8e6e3;
-  --vermelho: #ea1d2c;
+  --vermelho: var(--cor-cardapio, #ea1d2c); /* vem do js/config.js */
 
   background: var(--fundo);
   color: var(--tinta);
@@ -306,3 +306,27 @@
   .modal-painel { width: 100%; border-radius: 16px 16px 0 0; }
 }
 @media (prefers-reduced-motion: reduce) { .modal-painel { animation: none; } }
+
+/* ----- entrega por km ----- */
+.frete { display: grid; grid-template-columns: 1fr auto; gap: 0.6rem; align-items: end; }
+.btn-local {
+  border: 1px solid var(--borda);
+  background: var(--branco);
+  color: var(--tinta);
+  border-radius: 10px;
+  padding: 0.75rem 0.9rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.btn-local:hover { border-color: var(--vermelho); color: var(--vermelho); }
+.btn-local:disabled { opacity: 0.5; cursor: progress; }
+.frete-status { font-size: 0.8rem; color: var(--cinza); margin-top: -0.3rem; }
+.frete-status.ok { color: #1a9e4b; font-weight: 700; }
+.frete-status.erro { color: var(--vermelho); font-weight: 700; }
+.privacidade-nota { font-size: 0.72rem; color: var(--cinza); text-align: center; }
+.privacidade-nota a { text-decoration: underline; }
+.loja-info .ilustrativo { font-size: 0.75rem; }
+@media (max-width: 420px) {
+  .frete { grid-template-columns: 1fr; }
+}

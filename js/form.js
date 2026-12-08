@@ -24,6 +24,9 @@ const REGRAS = {
   telefone: (v) =>
     [10, 11].includes(v.replace(/\D/g, '').length) || 'Telefone com DDD. Ex.: (11) 91234-5678',
 
+  cep: (v) =>
+    v.replace(/\D/g, '').length === 8 || 'CEP com 8 números. Ex.: 01310-100',
+
   // "min:30" → pelo menos 30 caracteres
   min: (v, campo, n) => {
     const faltam = Number(n) - v.trim().length;
@@ -83,6 +86,12 @@ function mascararTelefone(campo) {
   campo.value = r;
 }
 
+// Máscara de CEP: 01310100 → 01310-100
+function mascararCep(campo) {
+  const d = campo.value.replace(/\D/g, '').slice(0, 8);
+  campo.value = d.length > 5 ? `${d.slice(0, 5)}-${d.slice(5)}` : d;
+}
+
 // Liga a validação num formulário. `aoEnviar` só roda se TUDO estiver válido.
 function ativarValidacao(form, aoEnviar) {
   form.noValidate = true; // desliga os balões padrão do navegador
@@ -90,6 +99,7 @@ function ativarValidacao(form, aoEnviar) {
 
   form.addEventListener('input', (e) => {
     if (e.target.dataset.mascara === 'telefone') mascararTelefone(e.target);
+    if (e.target.dataset.mascara === 'cep') mascararCep(e.target);
     // só revalida enquanto digita se o campo JÁ estava com erro (não incomoda antes)
     if (e.target.hasAttribute('aria-invalid')) validarCampo(e.target);
   });
@@ -114,7 +124,7 @@ function ativarValidacao(form, aoEnviar) {
   });
 }
 
-// Formulários de demonstração (trabalhe conosco / franqueado):
+// Formulários de demonstração (trabalhe conosco):
 // ainda não há servidor, então só mostramos a confirmação.
 // Com backend, aqui entraria um fetch('/api/...', { method: 'POST', body }).
 document.querySelectorAll('[data-form-demo]').forEach((form) => {

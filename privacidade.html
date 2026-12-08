@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Privacidade — John Burgers</title>
+  <!-- SEO -->
+  <meta name="description" content="Política de privacidade do John Burgers: quais dados o site usa, para quê e como apagar.">
+  <link rel="canonical" href="https://matdevdalma.github.io/site-burger/privacidade.html">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <meta name="theme-color" content="#0a0807">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="pt_BR">
+  <meta property="og:site_name" content="John Burgers">
+  <meta property="og:title" content="Privacidade — John Burgers">
+  <meta property="og:description" content="Política de privacidade do John Burgers: quais dados o site usa, para quê e como apagar.">
+  <meta property="og:url" content="https://matdevdalma.github.io/site-burger/privacidade.html">
+  <meta property="og:image" content="https://matdevdalma.github.io/site-burger/assets/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <!-- /SEO -->
+  <script src="js/config.js"></script>
+  <script src="js/marca.js"></script>
+  <script src="js/transicao.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/paginas.css">
+</head>
+<body>
+  <header class="topo">
+    <a href="index.html" class="logo" data-marca="nome">John Burgers</a>
+    <button class="menu-btn" aria-expanded="false" aria-controls="menu">Menu</button>
+    <nav id="menu" class="menu" aria-label="Principal">
+      <ul>
+        <li><a href="cardapio.html" class="menu-destaque">Cardápio</a></li>
+        <li><a href="historia.html">História</a></li>
+        <li><a href="lojas.html">Lojas</a></li>
+        <li><a href="trabalhe-conosco.html">Trabalhe conosco</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main data-foguinhos>
+    <section class="pagina-hero">
+      <span class="rotulo">Privacidade · LGPD</span>
+      <h1 class="titulo-display">Seus dados,<br>sem mistério.</h1>
+      <p>O que este site usa, para quê, com quem compartilha e como apagar tudo. Atualizado em dezembro de 2026.</p>
+    </section>
+
+    <section class="conteudo texto-legal">
+      <p class="destaque-legal" data-ilustrativo>Este site é um mostruário (projeto de estudo). Nenhum pedido ou formulário chega a uma loja real, e nada do que você digitar é guardado por nós.</p>
+
+      <h2>1. Quais dados</h2>
+      <ul>
+        <li><strong>No pedido:</strong> nome, WhatsApp, endereço (CEP, rua, número, bairro, complemento), forma de pagamento e observações.</li>
+        <li><strong>Localização (opcional):</strong> só se você tocar em “Usar minha localização” e permitir no navegador.</li>
+        <li><strong>Nos formulários de vagas:</strong> nome, e-mail, WhatsApp e o texto que você escrever.</li>
+      </ul>
+
+      <h2>2. Para quê</h2>
+      <ul>
+        <li>Montar a mensagem do pedido e calcular a taxa de entrega pela distância.</li>
+        <li>Lembrar seus dados no próximo pedido, <em>só neste aparelho</em>.</li>
+        <li>Responder ao seu interesse em uma vaga.</li>
+      </ul>
+      <p>Base legal (LGPD, art. 7º): execução do pedido que você mesmo solicitou (inciso V) e consentimento, no caso da localização e das vagas (inciso I).</p>
+
+      <h2>3. Onde ficam</h2>
+      <p>Os dados do pedido ficam <strong>no seu navegador</strong> (localStorage). Não existe banco de dados nem servidor nosso guardando nada. O pedido só sai do seu aparelho quando você toca em “Enviar pedido pelo WhatsApp”, e aí vai direto para a conversa com a loja.</p>
+
+      <h2>4. Com quem compartilhamos</h2>
+      <ul>
+        <li><strong>WhatsApp (Meta):</strong> recebe a mensagem do pedido quando você a envia.</li>
+        <li><strong>ViaCEP:</strong> recebe o CEP digitado para preencher o endereço.</li>
+        <li><strong>OpenStreetMap (Nominatim):</strong> recebe o endereço ou a localização para calcular a distância até a loja.</li>
+        <li><strong>Google Fonts, jsDelivr e unpkg:</strong> entregam fontes e bibliotecas e, como qualquer site, recebem o endereço IP de quem acessa.</li>
+      </ul>
+      <p>Não usamos cookies, anúncios nem ferramentas de rastreamento.</p>
+
+      <h2>5. Seus direitos</h2>
+      <p>Você pode ver, corrigir ou apagar seus dados a qualquer momento (LGPD, art. 18). Como tudo fica neste aparelho, apagar é com um toque:</p>
+      <p><button type="button" class="btn btn-fogo" id="apagarDados">Apagar meus dados deste aparelho</button></p>
+      <p class="form-aviso" id="avisoApagar" role="status"></p>
+      <p>Dados que já foram enviados por WhatsApp ficam na conversa com a loja. Para pedir a exclusão, fale com ela pelo mesmo canal.</p>
+
+      <h2>6. Contato</h2>
+      <p>Encarregado de dados: <em>a definir pela loja</em><span class="ilustrativo" data-ilustrativo> (ilustrativo)</span>.</p>
+    </section>
+  </main>
+
+  <footer class="rodape" data-foguinhos>
+    <div>
+      <a href="index.html" class="logo" data-marca="nome">John Burgers</a>
+      <p data-marca="slogan">Brasa de verdade desde 1998.</p>
+    </div>
+    <div>
+      <h4>Navegue</h4>
+      <ul>
+        <li><a href="cardapio.html">Cardápio</a></li>
+        <li><a href="historia.html">História</a></li>
+        <li><a href="lojas.html">Lojas</a></li>
+      </ul>
+    </div>
+    <div>
+      <h4>Site</h4>
+      <ul>
+        <li><a href="trabalhe-conosco.html">Trabalhe conosco</a></li>
+        <li><a href="privacidade.html">Privacidade</a></li>
+        <li><a href="projeto.html">Sobre este projeto</a></li>
+      </ul>
+    </div>
+    <div>
+      <h4>Horário</h4>
+      <ul>
+        <li><span data-marca="horario">Todos os dias · 11h às 23h30</span> <span class="ilustrativo" data-ilustrativo>(ilustrativo)</span></li>
+      </ul>
+    </div>
+    <p class="rodape-fim">© 2026 <span data-marca="nome">John Burgers</span><span data-ilustrativo> · Mostruário: marca, lojas e valores são ilustrativos · <a href="projeto.html">Sobre este projeto</a></span></p>
+  </footer>
+
+  <script src="js/nav.js"></script>
+  <script src="js/paginas.js"></script>
+  <script src="js/foguinhos.js"></script>
+  <script>
+    // apaga tudo que o site guardou neste navegador (chaves "johnburgers:…")
+    document.getElementById('apagarDados').addEventListener('click', () => {
+      Object.keys(localStorage)
+        .filter((chave) => chave.startsWith('johnburgers:'))
+        .forEach((chave) => localStorage.removeItem(chave));
+      document.getElementById('avisoApagar').textContent = 'Pronto: sacola, dados de entrega e preferências apagados deste aparelho.';
+    });
+  </script>
+</body>
+</html>

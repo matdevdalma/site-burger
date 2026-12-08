@@ -8,7 +8,8 @@
 // 4. Sacola salva no localStorage (sobrevive ao recarregar),
 //    com adicionais e observação por item
 // 5. Horário: aberto/fechado automático (js/horario.js)
-// 6. Fechamento: valida o formulário, QR do Pix (js/pix.js)
+// 6. Entrega por km: CEP ou GPS → distância → taxa (js/entrega.js)
+// 7. Fechamento: valida o formulário, QR do Pix (js/pix.js)
 //    e monta o pedido no WhatsApp
 // ==========================================================
 
@@ -20,6 +21,10 @@ let LOJA = {};        // dados da loja (taxa, pedido mínimo, WhatsApp)
 let CATEGORIAS = [];  // categorias com seus itens
 let ITENS = [];       // todos os itens numa lista só (para achar por id)
 let ADICIONAIS = [];  // bacon extra, cheddar extra… (aba "adicionais")
+let FAIXAS = [];      // tabela de entrega por km (aba "entrega")
+
+// item sem foto na planilha → foto ilustrativa (a mesma para todos)
+const FOTO_PADRAO = 'assets/fotos/item-padrao.webp';
 
 const elLista = document.getElementById('lista');
 const elCategorias = document.getElementById('categorias');
@@ -70,6 +75,10 @@ async function carregarCardapio() {
     LOJA = dados.loja;
     CATEGORIAS = dados.categorias;
     ADICIONAIS = dados.adicionais || [];
+    FAIXAS = dados.entrega || [];
+    // horário: o da planilha, se o dono preencheu; senão o do js/config.js
+    // (o mesmo texto do rodapé → site e cardápio sempre concordam)
+    if (!LOJA.abre || !LOJA.fecha) Object.assign(LOJA, { abre: MARCA.abre, fecha: MARCA.fecha, fechadoEm: MARCA.fechadoEm });
     // Marca nos PRÓPRIOS objetos (não em cópias), porque a tela é desenhada
     // a partir de CATEGORIAS e a sacola consulta ITENS: os dois precisam ver o mesmo item.
     CATEGORIAS.forEach((c) => c.itens.forEach((item) => {
@@ -78,8 +87,10 @@ async function carregarCardapio() {
     }));
     ITENS = CATEGORIAS.flatMap((c) => c.itens);
 
-    document.getElementById('infoEntrega').textContent =
-      LOJA.taxaEntrega ? `Entrega ${formatarPreco(LOJA.taxaEntrega)}` : 'Entrega grátis';
+    document.getElementById('infoEntrega').textContent = textoEntrega();
+    // sem tabela de km na planilha: taxa fixa, então some o "usar localização"
+    document.getElementById('usarLocalizacao').hidden = !porKm();
+    elFrete.hidden = !porKm();
 
     renderizarCategorias();
     renderizar();
@@ -115,7 +126,7 @@ function renderizar(filtro = '') {
         <div class="itens">
           ${itens.map((item) => {
             const nome = escapar(item.nome);
-            const foto = urlSegura(item.foto);
+            const foto = urlSegura(item.foto) || FOTO_PADRAO;
             return `
             <article class="item${item.disponivel ? '' : ' esgotado'}">
               <div>
@@ -123,8 +134,8 @@ function renderizar(filtro = '') {
                 <p>${escapar(item.desc)}</p>
                 <span class="preco">${item.disponivel ? formatarPreco(item.preco) : 'Esgotado'}</span>
               </div>
-              <div class="item-foto${foto ? ' com-foto' : ''}" role="img" aria-label="Foto de ${nome}"
-                ${foto ? `style="background-image:url('${escapar(foto)}')"` : ''}>
+              <div class="item-foto com-foto" role="img" aria-label="Foto de ${nome}"
+                style="background-image:url('${escapar(foto)}')">
                 ${item.disponivel ? `<button class="item-add" data-id="${escapar(item.id)}" aria-label="Adicionar ${nome}">+</button>` : ''}
               </div>
             </article>`;
@@ -229,7 +240,11 @@ function ehRetirada() {
 function calcularTotais() {
   const qtd = sacola.reduce((soma, l) => soma + l.qtd, 0);
   const subtotal = sacola.reduce((soma, l) => soma + l.qtd * precoUnitario(l), 0);
-  const entrega = ehRetirada() || qtd === 0 ? 0 : LOJA.taxaEntrega;
+  let entrega = 0;
+  if (!ehRetirada() && qtd > 0) {
+    // por km: só cobra depois de calcular; antes disso, mostra "informe o CEP"
+    entrega = porKm() ? (frete?.ok ? frete.taxa : 0) : LOJA.taxaEntrega;
+  }
   return { qtd, subtotal, entrega, total: subtotal + entrega };
 }
 
@@ -244,7 +259,7 @@ function atualizarSacola() {
   document.getElementById('sacolaTotal').textContent = formatarPreco(subtotal);
 
   document.getElementById('resumoSubtotal').textContent = formatarPreco(subtotal);
-  document.getElementById('resumoEntrega').textContent = entrega ? formatarPreco(entrega) : 'Grátis';
+  document.getElementById('resumoEntrega').textContent = textoResumoEntrega(entrega);
   document.getElementById('gavetaTotal').textContent = formatarPreco(total);
 
   // pedido mínimo: explica quanto falta
@@ -252,8 +267,9 @@ function atualizarSacola() {
   const aviso = document.getElementById('avisoMinimo');
   aviso.hidden = falta <= 0;
   aviso.textContent = `Pedido mínimo de ${formatarPreco(LOJA.pedidoMinimo)} — faltam ${formatarPreco(Math.max(falta, 0))}.`;
-  // o botão só libera com pedido mínimo atingido E loja aberta
-  document.getElementById('finalizar').disabled = falta > 0 || !lojaAberta;
+  // o botão só libera com pedido mínimo atingido, loja aberta e endereço dentro da área
+  const foraDaArea = !ehRetirada() && frete && !frete.ok;
+  document.getElementById('finalizar').disabled = falta > 0 || !lojaAberta || foraDaArea;
 
   document.getElementById('itensSacola').innerHTML = sacola.map((linha, i) => {
     const item = acharItem(linha.id);
@@ -375,8 +391,103 @@ function atualizarHorario() {
   atualizarSacola();
 }
 
-// ---------- 6. FECHAMENTO DO PEDIDO ----------
 const formPedido = document.getElementById('formPedido');
+
+// ---------- 6. ENTREGA POR KM ----------
+// frete = { ok, taxa, km, coords, gps } depois de calcular; null antes.
+let frete = null;
+let pedidoDeFrete = 0; // cada cálculo ganha um número: resposta atrasada de um CEP antigo é ignorada
+
+const porKm = () => entregaPorKm(LOJA, FAIXAS);
+const elFrete = document.getElementById('freteStatus');
+
+function textoEntrega() {
+  if (porKm()) return `Entrega a partir de ${formatarPreco(FAIXAS[0].taxa)} · até ${FAIXAS.at(-1).km} km`;
+  return LOJA.taxaEntrega ? `Entrega ${formatarPreco(LOJA.taxaEntrega)}` : 'Entrega grátis';
+}
+
+function textoResumoEntrega(valor) {
+  if (ehRetirada()) return 'Grátis';
+  if (porKm() && !frete) return 'Informe o CEP';
+  if (frete && !frete.ok) return 'Fora da área';
+  return valor ? formatarPreco(valor) : 'Grátis';
+}
+
+function mostrarFrete(texto, tipo = '') {
+  elFrete.textContent = texto;
+  elFrete.className = `frete-status largo ${tipo}`;
+}
+
+// recebe as coordenadas do cliente e aplica a tabela
+function aplicarFrete(coords, gps = false) {
+  const km = distanciaRua({ lat: LOJA.lat, lng: LOJA.lng }, coords);
+  frete = { ...taxaPorDistancia(km, FAIXAS), coords, gps };
+  const kmTexto = km.toLocaleString('pt-BR');
+  if (frete.ok) mostrarFrete(`≈ ${kmTexto} km da loja · entrega ${formatarPreco(frete.taxa)}`, 'ok');
+  else mostrarFrete(`≈ ${kmTexto} km: fora da nossa área (até ${frete.raio} km). Que tal retirar na loja?`, 'erro');
+  atualizarSacola();
+}
+
+function preencherSeVazio(campo, valor) {
+  const el = formPedido.elements[campo];
+  if (valor && !el.value.trim()) el.value = valor;
+}
+
+async function calcularPorCep(cep) {
+  if (!porKm()) return;
+  const meu = ++pedidoDeFrete;
+  frete = null;
+  mostrarFrete('Procurando o CEP…');
+  atualizarSacola();
+  try {
+    const endereco = await buscarCep(cep);
+    if (meu !== pedidoDeFrete) return;
+    preencherSeVazio('rua', endereco.rua);
+    preencherSeVazio('bairro', endereco.bairro);
+    mostrarFrete('Calculando a distância…');
+    const coords = await buscarCoordenadas(endereco);
+    if (meu !== pedidoDeFrete) return;
+    aplicarFrete(coords);
+  } catch (erro) {
+    if (meu !== pedidoDeFrete) return;
+    mostrarFrete(`${erro.message} Tente "Usar minha localização".`, 'erro');
+  }
+}
+
+document.getElementById('usarLocalizacao').addEventListener('click', async (e) => {
+  if (!porKm()) return;
+  const botao = e.currentTarget;
+  const meu = ++pedidoDeFrete;
+  botao.disabled = true;
+  mostrarFrete('Pegando sua localização…');
+  try {
+    const coords = await pegarLocalizacao();
+    if (meu !== pedidoDeFrete) return;
+    aplicarFrete(coords, true);
+    // bônus: preenche rua/bairro/CEP pelo ponto do mapa (se der)
+    const endereco = await buscarEndereco(coords).catch(() => ({}));
+    ['rua', 'numero', 'bairro'].forEach((c) => preencherSeVazio(c, endereco[c]));
+    if (endereco.cep?.length === 8) preencherSeVazio('cep', `${endereco.cep.slice(0, 5)}-${endereco.cep.slice(5)}`);
+  } catch (erro) {
+    if (meu === pedidoDeFrete) mostrarFrete(erro.message + ' Digite o CEP.', 'erro');
+  } finally {
+    botao.disabled = false;
+  }
+});
+
+// CEP completo (8 números) → calcula na hora; apagou → volta ao início
+formPedido.addEventListener('input', (e) => {
+  if (e.target.name !== 'cep') return;
+  const digitos = e.target.value.replace(/\D/g, '');
+  if (digitos.length === 8) calcularPorCep(digitos);
+  else if (frete && !frete.gps) {
+    frete = null;
+    mostrarFrete('Informe o CEP ou use sua localização para calcular a entrega.');
+    atualizarSacola();
+  }
+});
+
+// ---------- 7. FECHAMENTO DO PEDIDO ----------
 const pagandoComPix = () => formPedido.elements.pagamento.value === 'Pix' && LOJA.chavePix;
 
 // entrega × retirada: mostra/esconde endereço e recalcula a taxa
@@ -427,7 +538,7 @@ document.getElementById('copiarPix').addEventListener('click', async (e) => {
 });
 
 // lembra nome/telefone/endereço para o próximo pedido
-const CAMPOS_LEMBRADOS = ['nome', 'telefone', 'rua', 'numero', 'bairro', 'complemento'];
+const CAMPOS_LEMBRADOS = ['nome', 'telefone', 'cep', 'rua', 'numero', 'bairro', 'complemento'];
 
 function salvarCliente(dados) {
   const cliente = Object.fromEntries(CAMPOS_LEMBRADOS.map((c) => [c, dados[c] || '']));
@@ -438,6 +549,8 @@ function restaurarCliente() {
   try {
     const cliente = JSON.parse(localStorage.getItem(CHAVE_CLIENTE)) || {};
     CAMPOS_LEMBRADOS.forEach((c) => { if (cliente[c]) formPedido.elements[c].value = cliente[c]; });
+    // CEP do último pedido → já recalcula a entrega
+    if (cliente.cep) calcularPorCep(cliente.cep);
   } catch { /* nada salvo ainda */ }
 }
 
@@ -454,7 +567,7 @@ function montarMensagem(dados) {
   });
 
   linhas.push('', `Subtotal: ${formatarPreco(subtotal)}`);
-  if (entrega) linhas.push(`Entrega: ${formatarPreco(entrega)}`);
+  if (entrega) linhas.push(`Entrega${frete?.ok ? ` (≈ ${frete.km.toLocaleString('pt-BR')} km)` : ''}: ${formatarPreco(entrega)}`);
   linhas.push(`*Total: ${formatarPreco(total)}*`, '');
 
   linhas.push(`*Cliente:* ${dados.nome.trim()}`, `*WhatsApp:* ${dados.telefone}`);
@@ -463,7 +576,10 @@ function montarMensagem(dados) {
     linhas.push('*Retirada na loja*');
   } else {
     const compl = dados.complemento.trim() ? ` (${dados.complemento.trim()})` : '';
-    linhas.push(`*Entregar em:* ${dados.rua.trim()}, ${dados.numero.trim()} — ${dados.bairro.trim()}${compl}`);
+    const cep = dados.cep ? ` — CEP ${dados.cep}` : '';
+    linhas.push(`*Entregar em:* ${dados.rua.trim()}, ${dados.numero.trim()} — ${dados.bairro.trim()}${compl}${cep}`);
+    // veio do GPS: manda o ponto no mapa (ajuda o entregador)
+    if (frete?.gps) linhas.push(`*Localização:* https://maps.google.com/?q=${frete.coords.lat.toFixed(6)},${frete.coords.lng.toFixed(6)}`);
   }
 
   let pagamento = dados.pagamento;
@@ -478,6 +594,12 @@ function montarMensagem(dados) {
 
 // ativarValidacao vem do js/form.js — só chama a função se estiver tudo válido
 ativarValidacao(formPedido, (dados) => {
+  // entrega por km precisa da distância antes de enviar
+  if (!ehRetirada() && porKm() && !frete?.ok) {
+    mostrarFrete(frete ? elFrete.textContent : 'Calcule a entrega: digite o CEP ou use sua localização.', 'erro');
+    formPedido.elements.cep.focus();
+    return;
+  }
   salvarCliente(dados);
 
   // wa.me abre o WhatsApp (app ou web) com a mensagem pronta.

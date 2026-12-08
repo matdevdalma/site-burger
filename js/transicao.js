@@ -13,7 +13,7 @@
 
 (function () {
   // ordem das abas = ordem do "carrossel"
-  const ORDEM = ['index.html', 'cardapio.html', 'historia.html', 'lojas.html', 'trabalhe-conosco.html', 'franqueado.html'];
+  const ORDEM = ['index.html', 'cardapio.html', 'historia.html', 'lojas.html', 'trabalhe-conosco.html', 'privacidade.html', 'projeto.html'];
   const CHAVE = 'johnburgers:direcao';
 
   // "/site/lojas.html" → posição 3 ("/" sozinho = index.html)

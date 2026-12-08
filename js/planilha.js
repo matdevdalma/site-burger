@@ -5,19 +5,24 @@
 // planilha como CSV (texto separado por vírgulas) e transforma
 // no mesmo formato que o data/cardapio.json já usava.
 //
-// Planilha com 3 abas:
+// Planilha com 4 abas:
 //   itens      → categoria | nome | descricao | preco | tag | foto | disponivel
 //   adicionais → nome | preco | categorias   (opcional; categorias vazias = vale para todas)
+//   entrega    → km | taxa                   (opcional; tabela de entrega por km)
 //   loja       → nome | whatsapp | taxaEntrega | pedidoMinimo | chavePix | cidade
-//                | abre | fecha | fechadoEm   (uma linha só de valores)
+//                | lat | lng | abre | fecha | fechadoEm   (uma linha só de valores)
 //
-// Se PLANILHA_ID estiver vazio (ou a planilha falhar), o cardápio
-// usa o data/cardapio.json como reserva.
+// abre/fecha/fechadoEm na planilha são opcionais: vazios = vale o
+// horário do js/config.js (o mesmo do rodapé do site).
+//
+// Se o ID da planilha (js/config.js) estiver vazio, ou a planilha
+// falhar, o cardápio usa o data/cardapio.json como reserva.
 // ==========================================================
 
 // ID = o trecho entre /d/ e /edit no link da planilha
 // ex.: docs.google.com/spreadsheets/d/  1AbC...xYz  /edit
-const PLANILHA_ID = '';
+// Fica no js/config.js (no Node, para os testes, não existe MARCA).
+const PLANILHA_ID = typeof MARCA !== 'undefined' ? MARCA.planilhaId : '';
 
 // Endpoint "gviz" do Google: devolve uma aba como CSV, pelo nome.
 // Exige a planilha compartilhada como "Qualquer pessoa com o link: leitor".
@@ -82,13 +87,16 @@ function lerNumero(valor) {
 }
 
 // "não", "nao", "esgotado", "0" → indisponível. Vazio = disponível.
+// coordenada: vazio continua vazio (NaN), e não vira 0 (que é um ponto no oceano!)
+const lerCoordenada = (v) => (String(v ?? '').trim() ? lerNumero(v) : NaN);
+
 const estaDisponivel = (v) => !/^(n|nao|não|esgotado|0|false)$/i.test(v.trim());
 
 const slug = (texto) =>
   texto.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
 // ---------- monta o formato do cardapio.json ----------
-function montarCardapio(linhasItens, linhaLoja = {}, linhasAdicionais = []) {
+function montarCardapio(linhasItens, linhaLoja = {}, linhasAdicionais = [], linhasEntrega = []) {
   const categorias = [];
   const idsUsados = new Set();
 
@@ -125,6 +133,12 @@ function montarCardapio(linhasItens, linhaLoja = {}, linhasAdicionais = []) {
       categorias: (l.categorias || '').split(/[;,]/).map((c) => c.trim()).filter(Boolean),
     }));
 
+  // tabela de entrega: só linhas com km, da menor para a maior distância
+  const entrega = linhasEntrega
+    .filter((l) => lerNumero(l.km) > 0)
+    .map((l) => ({ km: lerNumero(l.km), taxa: lerNumero(l.taxa) }))
+    .sort((a, b) => a.km - b.km);
+
   return {
     loja: {
       nome: linhaLoja.nome || 'John Burgers',
@@ -133,12 +147,15 @@ function montarCardapio(linhasItens, linhaLoja = {}, linhasAdicionais = []) {
       pedidoMinimo: lerNumero(linhaLoja.pedidominimo || 0),
       chavePix: (linhaLoja.chavepix || '').trim(),
       cidade: linhaLoja.cidade || '',
+      lat: lerCoordenada(linhaLoja.lat),
+      lng: lerCoordenada(linhaLoja.lng),
       abre: linhaLoja.abre || '',
       fecha: linhaLoja.fecha || '',
       fechadoEm: linhaLoja.fechadoem || '',
     },
     categorias,
     adicionais,
+    entrega,
   };
 }
 
@@ -159,17 +176,19 @@ const ehAbaDeItens = (linhas) => linhas.length > 0 && 'categoria' in linhas[0];
 
 // Ponto de entrada usado pelo cardapio.js
 async function carregarDaPlanilha() {
-  // as três abas ao mesmo tempo (Promise.all), não uma depois da outra.
-  // "adicionais" é opcional: se der erro, segue sem.
-  const [itens, loja, adicionais] = await Promise.all([
+  // as abas ao mesmo tempo (Promise.all), não uma depois da outra.
+  // "adicionais" e "entrega" são opcionais: se der erro, segue sem.
+  const [itens, loja, adicionais, entrega] = await Promise.all([
     buscarAba('itens'),
     buscarAba('loja'),
     buscarAba('adicionais').catch(() => []),
+    buscarAba('entrega').catch(() => []),
   ]);
   const cardapio = montarCardapio(
     itens,
     ehAbaDeItens(loja) ? {} : loja[0],
     ehAbaDeItens(adicionais) ? [] : adicionais,
+    ehAbaDeItens(entrega) ? [] : entrega,
   );
   if (cardapio.categorias.length === 0) throw new Error('planilha sem itens');
   return cardapio;

@@ -511,3 +511,86 @@
   }
   .carrossel-pontos button.ativo { width: 24px; background: var(--fogo); }
 }
+
+/* ==========================================================
+   CARREGAMENTO — o nome "enche de fogo" (js/carregamento.js)
+   --p vai de 0 a 1 conforme os frames chegam.
+   --mx/--my: posição do mouse (o brilho segue).
+   ========================================================== */
+html.carregando-ativo { overflow: hidden; }
+
+.carregando {
+  --p: 0;
+  --mx: 50%;
+  --my: 70%;
+  position: fixed;
+  inset: 0;
+  z-index: 200;               /* acima de tudo, até do grão de filme */
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 1.4rem;
+  background: var(--preto);
+  overflow: hidden;
+  /* saída: a tela "sobe" como uma cortina */
+  clip-path: inset(0 0 0 0);
+  transition: clip-path 1s cubic-bezier(0.77, 0, 0.18, 1);
+}
+.carregando.saindo { clip-path: inset(0 0 100% 0); pointer-events: none; }
+
+/* brasa: cresce e esquenta com o progresso, segue o mouse */
+.carregando-brilho {
+  position: absolute;
+  inset: -20%;
+  background:
+    radial-gradient(circle at var(--mx) var(--my), rgba(255, 106, 26, calc(0.08 + var(--p) * 0.32)), transparent calc(20% + var(--p) * 25%)),
+    radial-gradient(ellipse 80% 40% at 50% 110%, rgba(255, 140, 40, calc(var(--p) * 0.35)), transparent 70%);
+  transition: background 0.3s;
+  animation: brasa-respira 2.4s ease-in-out infinite alternate;
+}
+@keyframes brasa-respira { to { transform: scale(1.06); opacity: 0.85; } }
+
+.carregando-logo {
+  position: relative;
+  font-size: clamp(3rem, 11vw, 9rem);
+  white-space: nowrap;
+}
+/* camada de baixo: só o contorno */
+.carregando-contorno {
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(243, 236, 230, 0.35);
+}
+/* camada de cima: o mesmo texto preenchido de fogo, revelado de baixo pra cima */
+.carregando-cheio {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, #ff3d00 0%, var(--fogo) 35%, var(--brasa) 70%, #fff1d6 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  clip-path: inset(calc((1 - var(--p)) * 100%) 0 0 0);
+}
+
+.carregando-barra {
+  position: relative;
+  width: min(260px, 60vw);
+  height: 2px;
+  background: var(--linha);
+  border-radius: 2px;
+  overflow: hidden;
+}
+.carregando-barra span {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, var(--fogo), var(--brasa));
+  transform-origin: left;
+  transform: scaleX(var(--p));
+}
+.carregando-texto {
+  position: relative;
+  font-size: 0.75rem;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: var(--texto-suave);
+  font-variant-numeric: tabular-nums;
+}

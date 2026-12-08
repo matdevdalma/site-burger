@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Página não encontrada — John Burgers</title>
+  <meta name="robots" content="noindex">
+  <!-- Caminhos ABSOLUTOS: o GitHub Pages mostra esta página em qualquer
+       endereço errado (ex.: /site-burger/a/b/c), então "css/..." quebraria. -->
+  <link rel="icon" href="/site-burger/favicon.svg" type="image/svg+xml">
+  <script src="/site-burger/js/config.js"></script>
+  <script src="/site-burger/js/marca.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/site-burger/css/base.css">
+  <link rel="stylesheet" href="/site-burger/css/paginas.css">
+  <style>
+    .erro-404 { min-height: 100vh; display: grid; place-content: center; text-align: center; padding: var(--margem);
+      background: radial-gradient(ellipse 60% 50% at 50% 100%, rgba(255, 90, 20, 0.25), transparent 70%); }
+    .erro-404 .titulo-display { font-size: clamp(6rem, 22vw, 16rem); color: transparent; -webkit-text-stroke: 1px var(--brasa); }
+    .erro-404 p { color: var(--texto-suave); max-width: 40ch; margin: 0 auto 2rem; }
+    .erro-404 .acoes { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
+  </style>
+</head>
+<body>
+  <main class="erro-404" data-foguinhos>
+    <div>
+      <span class="rotulo">Erro 404</span>
+      <p class="titulo-display">404</p>
+      <p>Esse burger saiu da grelha antes da hora: a página não existe ou mudou de lugar.</p>
+      <div class="acoes">
+        <a href="/site-burger/" class="btn btn-fogo">Voltar ao início</a>
+        <a href="/site-burger/cardapio.html" class="btn btn-linha">Ver cardápio</a>
+      </div>
+    </div>
+  </main>
+  <script src="/site-burger/js/foguinhos.js"></script>
+</body>
+</html>

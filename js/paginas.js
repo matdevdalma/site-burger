@@ -25,7 +25,7 @@ if (titulo) {
 requestAnimationFrame(() => requestAnimationFrame(() => document.body.classList.add('pagina-pronta')));
 
 // blocos que aparecem ao rolar, com um pequeno atraso em cascata
-const blocos = document.querySelectorAll('.linha-tempo li, .loja, .vantagens > div, .conteudo h2, .form');
+const blocos = document.querySelectorAll('.linha-tempo li, .loja, .vantagens > div, .conteudo h2, .form, .recursos article, .plano');
 blocos.forEach((bloco, i) => {
   bloco.classList.add('surgir');
   bloco.style.setProperty('--atraso', `${(i % 3) * 0.1}s`);

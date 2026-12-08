@@ -4,6 +4,24 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Trabalhe conosco — John Burgers</title>
+  <!-- SEO -->
+  <meta name="description" content="Vagas no John Burgers: grelha, atendimento, delivery e escritório.">
+  <link rel="canonical" href="https://matdevdalma.github.io/site-burger/trabalhe-conosco.html">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <meta name="theme-color" content="#0a0807">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="pt_BR">
+  <meta property="og:site_name" content="John Burgers">
+  <meta property="og:title" content="Trabalhe conosco — John Burgers">
+  <meta property="og:description" content="Vagas no John Burgers: grelha, atendimento, delivery e escritório.">
+  <meta property="og:url" content="https://matdevdalma.github.io/site-burger/trabalhe-conosco.html">
+  <meta property="og:image" content="https://matdevdalma.github.io/site-burger/assets/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <!-- /SEO -->
+  <script src="js/config.js"></script>
+  <script src="js/marca.js"></script>
   <script src="js/transicao.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -13,15 +31,14 @@
 </head>
 <body>
   <header class="topo">
-    <a href="index.html" class="logo">John Burgers</a>
+    <a href="index.html" class="logo" data-marca="nome">John Burgers</a>
     <button class="menu-btn" aria-expanded="false" aria-controls="menu">Menu</button>
     <nav id="menu" class="menu" aria-label="Principal">
       <ul>
-        <li><a href="cardapio.html">Cardápio</a></li>
+        <li><a href="cardapio.html" class="menu-destaque">Cardápio</a></li>
         <li><a href="historia.html">História</a></li>
         <li><a href="lojas.html">Lojas</a></li>
         <li><a href="trabalhe-conosco.html">Trabalhe conosco</a></li>
-        <li><a href="franqueado.html" class="menu-destaque">Seja um franqueado</a></li>
       </ul>
     </nav>
   </header>
@@ -65,7 +82,7 @@
           </select>
         </label>
         <label class="cheio">Conte um pouco sobre você<textarea name="sobre" rows="5" data-regras="obrigatorio min:30"></textarea></label>
-        <label class="cheio check"><input type="checkbox" name="aceite" data-regras="obrigatorio"> Aceito ser contatado pela John Burgers sobre vagas.</label>
+        <label class="cheio check"><input type="checkbox" name="aceite" data-regras="obrigatorio"> Aceito ser contatado sobre vagas, conforme a <a href="privacidade.html" class="link-texto">política de privacidade</a>.</label>
         <button type="submit" class="btn btn-fogo">Enviar</button>
         <p class="form-aviso" role="status"></p>
       </form>
@@ -73,11 +90,33 @@
   </main>
 
   <footer class="rodape" data-foguinhos>
-    <div><a href="index.html" class="logo">John Burgers</a><p>Brasa de verdade desde 1998.</p></div>
-    <div><h4>Navegue</h4><ul><li><a href="cardapio.html">Cardápio</a></li><li><a href="historia.html">História</a></li><li><a href="lojas.html">Lojas</a></li></ul></div>
-    <div><h4>Junte-se</h4><ul><li><a href="trabalhe-conosco.html">Trabalhe conosco</a></li><li><a href="franqueado.html">Seja um franqueado</a></li></ul></div>
-    <div><h4>Horário</h4><ul><li>Ter–Dom · 18h às 23h30</li><li>Sáb · 12h às 0h</li></ul></div>
-    <p class="rodape-fim">© 2026 John Burgers · Projeto de estudo — marca fictícia.</p>
+    <div>
+      <a href="index.html" class="logo" data-marca="nome">John Burgers</a>
+      <p data-marca="slogan">Brasa de verdade desde 1998.</p>
+    </div>
+    <div>
+      <h4>Navegue</h4>
+      <ul>
+        <li><a href="cardapio.html">Cardápio</a></li>
+        <li><a href="historia.html">História</a></li>
+        <li><a href="lojas.html">Lojas</a></li>
+      </ul>
+    </div>
+    <div>
+      <h4>Site</h4>
+      <ul>
+        <li><a href="trabalhe-conosco.html">Trabalhe conosco</a></li>
+        <li><a href="privacidade.html">Privacidade</a></li>
+        <li><a href="projeto.html">Sobre este projeto</a></li>
+      </ul>
+    </div>
+    <div>
+      <h4>Horário</h4>
+      <ul>
+        <li><span data-marca="horario">Todos os dias · 11h às 23h30</span> <span class="ilustrativo" data-ilustrativo>(ilustrativo)</span></li>
+      </ul>
+    </div>
+    <p class="rodape-fim">© 2026 <span data-marca="nome">John Burgers</span><span data-ilustrativo> · Mostruário: marca, lojas e valores são ilustrativos · <a href="projeto.html">Sobre este projeto</a></span></p>
   </footer>
 
   <script src="js/nav.js"></script>

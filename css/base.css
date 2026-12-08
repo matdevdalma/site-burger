@@ -43,6 +43,8 @@ body::after {
 }
 
 img { max-width: 100%; display: block; }
+/* "hidden" sempre vence: sem isso, um display:flex do CSS deixa o elemento visível */
+[hidden] { display: none !important; }
 a { color: inherit; text-decoration: none; }
 button { font: inherit; cursor: pointer; }
 
@@ -225,6 +227,77 @@ html[data-direcao='voltar']::view-transition-new(root) { animation-name: entrar-
 @media (prefers-reduced-motion: reduce) {
   @view-transition { navigation: none; }
 }
+
+/* ==========================================================
+   AVISO DE PROJETO DE ESTUDO (criado pelo js/marca.js)
+   Pílula fixa no canto + cartão que abre na 1ª visita.
+   ========================================================== */
+.aviso-estudo {
+  position: fixed;
+  left: 0.9rem;
+  bottom: 0.9rem;
+  z-index: 60;                 /* acima do cabeçalho, abaixo do grão de filme */
+  display: grid;
+  gap: 0.6rem;
+  justify-items: start;
+  max-width: min(340px, calc(100vw - 1.8rem));
+  font-family: var(--fonte-corpo);
+}
+.aviso-pilula {
+  order: 2;                    /* cartão em cima, pílula embaixo */
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45em;
+  padding: 0.45em 0.95em;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 179, 71, 0.35);
+  background: rgba(10, 8, 7, 0.78);
+  backdrop-filter: blur(8px);
+  color: var(--texto);
+  font-size: 0.7rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.aviso-pilula span { color: var(--brasa); font-size: 0.6rem; animation: pulsar 2s ease-in-out infinite; }
+.aviso-pilula:hover { border-color: var(--brasa); }
+@keyframes pulsar { 50% { opacity: 0.3; } }
+
+.aviso-cartao {
+  padding: 1.1rem 1.2rem;
+  border-radius: 14px;
+  border: 1px solid var(--linha);
+  /* nunca sólido: brilho de brasa no canto */
+  background:
+    radial-gradient(circle at 0% 100%, rgba(255, 106, 26, 0.22), transparent 60%),
+    rgba(20, 16, 14, 0.94);
+  backdrop-filter: blur(10px);
+  color: var(--texto-suave);
+  font-size: 0.85rem;
+  line-height: 1.5;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+  animation: aviso-entrar 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.aviso-cartao strong { display: block; color: var(--texto); font-size: 0.95rem; margin-bottom: 0.35rem; }
+.aviso-cartao em { color: var(--brasa); font-style: normal; }
+.aviso-acoes { display: flex; align-items: center; gap: 1rem; margin-top: 0.9rem; }
+.aviso-ok {
+  padding: 0.5em 1.2em;
+  border-radius: 999px;
+  border: 0;
+  background: var(--fogo);
+  color: #160a03;
+  font-weight: 700;
+  font-size: 0.8rem;
+}
+.aviso-acoes a { color: var(--brasa); font-size: 0.8rem; }
+.aviso-acoes a:hover { text-decoration: underline; }
+@keyframes aviso-entrar { from { opacity: 0; transform: translateY(12px) scale(0.97); } }
+
+/* no cardápio a barra da sacola ocupa o rodapé da tela */
+.pg-cardapio:has(.barra-sacola:not([hidden])) .aviso-estudo { bottom: 5.4rem; }
+
+/* "(ilustrativo)" ao lado de dados inventados */
+.ilustrativo { font-size: 0.85em; opacity: 0.7; font-style: italic; }
 
 /* ---------- mobile ---------- */
 @media (max-width: 768px) {

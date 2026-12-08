@@ -1,5 +1,5 @@
 /* ==========================================================
-   PÁGINAS INTERNAS — história, lojas, trabalhe conosco, franqueado
+   PÁGINAS INTERNAS — história, lojas, trabalhe conosco, privacidade, projeto
    ========================================================== */
 
 .pagina-hero {
@@ -33,7 +33,7 @@
 .loja p { color: var(--texto-suave); font-size: 0.95rem; }
 .loja .status { display: inline-block; margin: 0.8rem 0; font-size: 0.7rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--brasa); }
 
-/* ----- blocos de vantagens (trabalhe / franqueado) ----- */
+/* ----- blocos de vantagens (trabalhe conosco) ----- */
 .vantagens { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; margin-bottom: 8vh; }
 .vantagens div { border-top: 1px solid var(--linha); padding-top: 1.2rem; }
 .vantagens strong { display: block; font-family: var(--fonte-display); font-weight: 400; font-size: 2.6rem; color: var(--brasa); line-height: 1.1; }
@@ -85,9 +85,64 @@
   text-transform: none;
 }
 
+/* ----- privacidade: texto corrido ----- */
+.texto-legal { max-width: 820px; }
+.texto-legal h2 { font-size: clamp(1.6rem, 3vw, 2.2rem); margin: 3rem 0 1rem; }
+.texto-legal p, .texto-legal li { color: var(--texto-suave); margin-bottom: 0.8rem; max-width: 70ch; }
+.texto-legal ul { padding-left: 1.2rem; }
+.texto-legal strong { color: var(--texto); }
+.texto-legal em { color: var(--brasa); font-style: normal; }
+.destaque-legal {
+  border: 1px solid rgba(255, 179, 71, 0.35);
+  border-radius: 14px;
+  padding: 1rem 1.3rem;
+  background: radial-gradient(circle at 0% 0%, rgba(255, 106, 26, 0.16), transparent 60%);
+  color: var(--texto) !important;
+}
+.texto-legal .btn { border: 0; }
+
+/* ----- projeto: recursos e planos ----- */
+.recursos { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 1.2rem; }
+.recursos article {
+  border: 1px solid var(--linha);
+  border-radius: 14px;
+  padding: 1.4rem;
+  background: linear-gradient(160deg, rgba(255, 106, 26, 0.08), transparent 50%), var(--carvao);
+  transition: border-color 0.3s, transform 0.3s;
+}
+.recursos article:hover { border-color: rgba(255, 179, 71, 0.5); transform: translateY(-4px); }
+.recursos h3 { font-size: 1.1rem; margin-bottom: 0.4rem; }
+.recursos p { color: var(--texto-suave); font-size: 0.92rem; }
+
+.planos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; align-items: stretch; }
+.plano {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--linha);
+  border-radius: 18px;
+  padding: 2rem 1.6rem;
+  background: var(--carvao);
+}
+.plano-destaque {
+  border-color: var(--fogo);
+  background: radial-gradient(ellipse 90% 60% at 50% 0%, rgba(255, 106, 26, 0.25), transparent 70%), var(--carvao);
+  box-shadow: 0 0 60px rgba(255, 106, 26, 0.15);
+}
+.plano-preco { font-family: var(--fonte-display); font-weight: 400; font-size: 3.4rem; line-height: 1.1; margin-top: 0.6rem; }
+.plano-tipo { color: var(--texto-suave); font-size: 0.85rem; margin-bottom: 1.4rem; }
+.plano ul { list-style: none; display: grid; gap: 0.6rem; border-top: 1px solid var(--linha); padding-top: 1.2rem; }
+.plano li { color: var(--texto-suave); font-size: 0.92rem; padding-left: 1.3rem; position: relative; }
+.plano li::before { content: '🔥'; position: absolute; left: 0; font-size: 0.75rem; top: 0.15em; }
+.nota-planos { color: var(--texto-suave); font-size: 0.85rem; margin-top: 1.5rem; }
+.quem-fez { color: var(--texto-suave); max-width: 62ch; font-size: 1.05rem; }
+.quem-fez strong { color: var(--texto); }
+.acoes-projeto { display: flex; flex-wrap: wrap; gap: 1rem; margin-top: 1.8rem; }
+.conteudo + .conteudo { padding-top: 0; }
+
 @media (max-width: 768px) {
   .linha-tempo li { grid-template-columns: 1fr; gap: 0.5rem; }
   .vantagens { grid-template-columns: 1fr; }
+  .planos { grid-template-columns: 1fr; }
   .form { grid-template-columns: 1fr; }
 }
 
@@ -127,3 +182,8 @@
   }
   .surgir.visivel { opacity: 1; transform: none; }
 }
+
+/* horário único das lojas (vem do js/config.js) */
+.pagina-hero .horario-lojas { margin-top: 1rem; font-size: 0.95rem; }
+.horario-lojas strong { color: var(--brasa); font-weight: 500; }
+.link-texto { color: var(--brasa); text-decoration: underline; text-underline-offset: 3px; }

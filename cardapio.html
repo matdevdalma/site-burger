@@ -4,6 +4,24 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Cardápio — John Burgers</title>
+  <!-- SEO -->
+  <meta name="description" content="Cardápio do John Burgers: burgers na brasa, acompanhamentos e bebidas. Monte a sacola e peça pelo WhatsApp.">
+  <link rel="canonical" href="https://matdevdalma.github.io/site-burger/cardapio.html">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <meta name="theme-color" content="#0a0807">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="pt_BR">
+  <meta property="og:site_name" content="John Burgers">
+  <meta property="og:title" content="Cardápio — John Burgers">
+  <meta property="og:description" content="Cardápio do John Burgers: burgers na brasa, acompanhamentos e bebidas. Monte a sacola e peça pelo WhatsApp.">
+  <meta property="og:url" content="https://matdevdalma.github.io/site-burger/cardapio.html">
+  <meta property="og:image" content="https://matdevdalma.github.io/site-burger/assets/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <!-- /SEO -->
+  <script src="js/config.js"></script>
+  <script src="js/marca.js"></script>
   <script src="js/transicao.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -21,8 +39,9 @@
     <div class="loja-info">
       <div class="loja-avatar" aria-hidden="true">JB</div>
       <div>
-        <h1>John Burgers</h1>
-        <p>Hambúrgueres · <span class="nota">★ 4,8</span> · 30–45 min · <span id="infoEntrega">Entrega R$ 6,90</span></p>
+        <h1 data-marca="nome">John Burgers</h1>
+        <p>Hambúrgueres · <span class="nota">★ 4,8</span><span class="ilustrativo" data-ilustrativo> (ilustrativo)</span> · 30–45 min<span class="ilustrativo" data-ilustrativo> (ilustrativo)</span> · <span id="infoEntrega">Entrega R$ 6,90</span></p>
+        <p class="ilustrativo" data-ilustrativo>Fotos ilustrativas</p>
         <p class="aberto" id="statusLoja">● Aberto agora</p>
       </div>
     </div>
@@ -64,6 +83,12 @@
 
         <!-- some quando é retirada (e o validador ignora campos escondidos) -->
         <div id="blocoEndereco" class="bloco-endereco">
+          <!-- entrega por km (js/entrega.js): CEP ou GPS → distância → taxa -->
+          <div class="frete largo">
+            <label>CEP<input name="cep" inputmode="numeric" autocomplete="postal-code" placeholder="00000-000" data-mascara="cep" data-regras="cep"></label>
+            <button type="button" id="usarLocalizacao" class="btn-local">📍 Usar minha localização</button>
+          </div>
+          <p class="frete-status largo" id="freteStatus" role="status">Informe o CEP ou use sua localização para calcular a entrega.</p>
           <label class="largo">Rua<input name="rua" autocomplete="address-line1" data-regras="obrigatorio"></label>
           <label>Número<input name="numero" inputmode="numeric" data-regras="obrigatorio"></label>
           <label>Bairro<input name="bairro" data-regras="obrigatorio"></label>
@@ -99,6 +124,7 @@
         <p class="aviso-minimo" id="avisoFechado" hidden></p>
 
         <button type="submit" class="btn-pedir" id="finalizar">Enviar pedido pelo WhatsApp</button>
+        <p class="privacidade-nota">Seus dados ficam neste aparelho e só vão para a loja na mensagem do WhatsApp. <a href="privacidade.html">Privacidade</a></p>
         <p class="pedido-status" id="pedidoStatus" role="status"></p>
       </form>
     </div>
@@ -137,6 +163,7 @@
   <script src="js/planilha.js"></script>
   <script src="js/horario.js"></script>
   <script src="js/pix.js"></script>
+  <script src="js/entrega.js"></script>
   <script src="js/cardapio.js"></script>
 </body>
 </html>
